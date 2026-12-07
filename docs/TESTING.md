@@ -88,4 +88,6 @@ Hosted Auth email needs a verified sending domain before public signups. Configu
 - Review previously seeded remote test accounts for reused credentials.
 - Test mobile navigation, dialogs, keyboard scrolling, uploads, retry notices, and slow/offline saves on a physical phone.
 - Measure dashboard load, interaction latency, bundle requests, and AI cost with representative data before claiming performance improvements.
+- With a disposable account holding a job, saved versions, a submission, an interview, a contact and an uploaded résumé: download the export from Profile and confirm every section is present; then delete the account and confirm its rows, storage folder and auth user are gone and its old session cookie is rejected.
+- Confirm the AI notice on registration, AI Analysis and the job workspace still matches what `/api/analyze` sends.
 - Billing launch checks are listed in [BILLING.md](BILLING.md).

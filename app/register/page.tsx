@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { authStyles as s } from '@/components/auth/authStyles';
 import { SIGNUP_CONFIRMATION_PATH } from '@/lib/authRedirect';
+import { AI_DATA_NOTICE } from '@/lib/ai';
 
 export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
@@ -88,6 +89,10 @@ export default function RegisterPage() {
         <button type="submit" className="auth-button" style={{ ...s.button, opacity: loading ? 0.7 : 1 }} disabled={loading}>
           {loading ? 'Creating account…' : 'Create account'}
         </button>
+
+        <p style={{ ...s.footer, marginTop: 12 }}>
+          ApplyIQ uses AI to analyze postings. {AI_DATA_NOTICE}
+        </p>
 
         <div style={s.footer}>
           Already have an account? <Link href="/login" style={s.link}>Sign in</Link>
