@@ -6,6 +6,13 @@ export interface SyncStatus {
 
 const MATERIAL_LIMIT_MESSAGE = 'This workspace has reached its 200 saved-version limit';
 
+/** Database limit errors are final: retrying them can never succeed. */
+function limitMessage(error: unknown): string | null {
+  if (!error || typeof error !== 'object' || !('code' in error) || error.code !== 'P0001' || !('message' in error)) return null;
+  const message = String(error.message);
+  return message === MATERIAL_LIMIT_MESSAGE || message.startsWith('Plan limit:') ? message : null;
+}
+
 /** Keep writes ordered and retain retryable failures until the user retries them. */
 export class PersistenceQueue {
   private jobs: Array<{
@@ -60,18 +67,16 @@ export class PersistenceQueue {
           this.jobs.shift();
           job.resolve?.(true);
         } catch (error) {
-          const message = error && typeof error === 'object' && 'message' in error ? String(error.message) : '';
-          if (message === MATERIAL_LIMIT_MESSAGE && error && typeof error === 'object' && 'code' in error && error.code === 'P0001') {
+          const limit = limitMessage(error);
+          if (limit) {
             this.jobs.shift();
             job.resolve?.(false);
-            job.onRejected?.(message);
+            job.onRejected?.(limit);
             this.publish();
             continue;
           }
           console.error('Database save failed:', error);
-          this.error = message.startsWith('Plan limit:')
-            ? message
-            : 'Your changes could not be saved. Keep this page open and retry.';
+          this.error = 'Your changes could not be saved. Keep this page open and retry.';
           for (const pending of this.jobs) {
             pending.resolve?.(false);
             pending.resolve = undefined;

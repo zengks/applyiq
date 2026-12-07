@@ -12,7 +12,7 @@ function makeSupabase() {
   const del = vi.fn(() => chain);
   const rpc = vi.fn().mockResolvedValue({ error: null });
   const from = vi.fn(() => ({ update, upsert, delete: del }));
-  return { client: { from, rpc } as unknown as SupabaseClient, from, upsert, update, del, rpc, eq: chain.eq, result };
+  return { client: { from, rpc } as unknown as SupabaseClient, from, upsert, update, del, rpc, eq: chain.eq, select: chain.select, result };
 }
 
 const UID = 'user-123';
@@ -40,6 +40,16 @@ describe('persistAction', () => {
     expect(m.update).toHaveBeenCalledWith({ posting_status: 'active', posting_checked_at: '2026-06-22T12:00:00.000Z', posting_note: 'live' });
     expect(m.eq).toHaveBeenCalledWith('id', 'a1');
     expect(m.eq).toHaveBeenCalledWith('id', 'a2');
+  });
+
+  it('POSTING_CHECK_DONE tolerates a row deleted during the check', async () => {
+    const m = makeSupabase();
+    await persistAction({
+      type: 'POSTING_CHECK_DONE',
+      results: [{ id: 'gone', status: 'active', note: '', checkedAt: '2026-06-22T12:00:00.000Z' }],
+    }, INITIAL, m.client, UID);
+    expect(m.update).toHaveBeenCalledOnce();
+    expect(m.select).not.toHaveBeenCalled();
   });
 
   it('ADD_APP inserts the snake-cased row from state.applications[0]', async () => {

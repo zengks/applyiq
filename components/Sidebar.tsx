@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import { ActiveView } from '@/lib/types';
 import { VERSION_LABEL } from '@/lib/version';
 import WhatsNewModal from '@/components/modals/WhatsNewModal';
-import { blockDraftWrites, clearAccountDrafts } from '@/lib/workspaceDraft';
+import { clearDraftsOnSignOut } from '@/lib/workspaceDraft';
 
 const SparkleIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -166,14 +166,7 @@ export default function Sidebar({ open = false, onNavigate }: { open?: boolean; 
 
         <NavItem {...navProps} icon={<UserIcon />} label="Profile" view="profile" />
 
-        <form action="/auth/signout" method="post" style={{ margin: 0 }} onSubmit={event => {
-          if (!accountId) return;
-          try { clearAccountDrafts(localStorage, accountId); blockDraftWrites(accountId); }
-          catch {
-            if (!window.confirm('This browser blocked clearing recovery drafts. Sign out anyway? Clear this site’s browser data before sharing the device.')) { event.preventDefault(); return; }
-            blockDraftWrites(accountId);
-          }
-        }}>
+        <form action="/auth/signout" method="post" style={{ margin: 0 }} onSubmit={event => clearDraftsOnSignOut(event, accountId)}>
           <button
             type="submit"
             style={{

@@ -19,7 +19,7 @@ import Today from '@/components/views/Today';
 
 function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { activeView, showOnboarding, darkMode, loading, loadError, retryLoad, syncStatus, retrySave, discardUnsaved } = useStore();
+  const { activeView, showOnboarding, darkMode, loading, loadError, retryLoad, syncStatus, retrySave, discardUnsaved, saveNotice, dismissSaveNotice } = useStore();
 
   if (loadError) return <main role="alert" style={{ padding: 32 }}><p>{loadError}</p><button onClick={() => void retryLoad()}>Retry loading</button></main>;
 
@@ -52,6 +52,10 @@ function AppShell() {
           {syncStatus.error || `Saving ${syncStatus.pending} change${syncStatus.pending === 1 ? '' : 's'}…`}
           {syncStatus.error && <button onClick={() => void retrySave()} disabled={syncStatus.saving} style={{ marginLeft: 12 }}>Retry save</button>}
           {syncStatus.error && <button onClick={() => { if (window.confirm('Discard unsaved changes on this page and reload your saved data?')) void discardUnsaved(); }} disabled={syncStatus.saving} style={{ marginLeft: 12 }}>Reload saved data</button>}
+        </div>}
+        {saveNotice && <div role="alert" style={{ padding: '12px 24px', background: '#fffbeb', color: '#92400e', zIndex: 110 }}>
+          {saveNotice}
+          <button onClick={dismissSaveNotice} style={{ marginLeft: 12 }}>Dismiss</button>
         </div>}
         <TrialBanner />
         <div style={{ flex: 1, overflowY: 'auto' }}>

@@ -96,6 +96,7 @@ export type Action =
   | { type: 'SET_COVER_COPIED'; value: boolean }
   | { type: 'SET_DEFAULT_RESUME'; id: string }
   | { type: 'ADD_RESUME'; resume: Resume }
+  | { type: 'UNDO_ADD_RESUME'; id: string; resumeText: string }
   | { type: 'POSTING_CHECK_START'; ids: string[] }
   | { type: 'POSTING_CHECK_DONE'; results: PostingCheckResult[] }
   | { type: 'POSTING_CHECK_FAIL'; ids: string[]; message: string };
@@ -189,6 +190,7 @@ export function reducer(state: State, action: Action): State {
     case 'SET_COVER_COPIED': return { ...state, coverCopied: action.value };
     case 'SET_DEFAULT_RESUME': return { ...state, resumeText: state.resumes.find(r => r.id === action.id)?.text ?? state.resumeText, resumes: state.resumes.map(r => ({ ...r, isDefault: r.id === action.id })) };
     case 'ADD_RESUME': return { ...state, resumeText: action.resume.isDefault ? action.resume.text : state.resumeText, resumes: [action.resume, ...state.resumes] };
+    case 'UNDO_ADD_RESUME': return { ...state, resumeText: action.resumeText, resumes: state.resumes.filter(r => r.id !== action.id) };
     case 'POSTING_CHECK_START':
       return {
         ...state,
@@ -272,7 +274,7 @@ export async function persistAction(action: Action, state: State, supabase: Supa
         await Promise.all(action.results.map(async r =>
           checked(await supabase.from('applications')
             .update({ posting_status: r.status, posting_checked_at: r.checkedAt, posting_note: r.note })
-            .eq('user_id', userId).eq('id', r.id).select('id').single())
+            .eq('user_id', userId).eq('id', r.id))
         ));
         break;
       case 'ADD_RESUME': {
@@ -372,6 +374,9 @@ interface Ctx extends State, DerivedValues {
   showPricingModal: boolean;
   dispatch: (action: Action) => Promise<boolean>;
   syncStatus: SyncStatus;
+  /** A save the database refused for good (plan limit); the record was removed locally. */
+  saveNotice: string;
+  dismissSaveNotice: () => void;
   loadError: string;
   retryLoad: () => Promise<void>;
   retrySave: () => Promise<void>;
@@ -404,6 +409,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [accountId, setAccountId] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({ pending: 0, saving: false, error: '' });
   const [saveQueue] = useState(() => new PersistenceQueue(setSyncStatus));
+  const [saveNotice, setSaveNotice] = useState('');
 
   const stateRef = useRef(state);
   const userIdRef = useRef<string | null>(null);
@@ -486,7 +492,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     stateRef.current = next;
     rawDispatch(action);
     const userId = userIdRef.current;
-    if (userId && PERSISTED_ACTIONS.has(action.type)) return saveQueue.enqueue(() => persistAction(action, next, supabase, userId));
+    if (userId && PERSISTED_ACTIONS.has(action.type)) {
+      const undo: Action | null = action.type === 'ADD_APP' ? { type: 'DELETE_APP', id: action.app.id }
+        : action.type === 'ADD_RESUME' ? { type: 'UNDO_ADD_RESUME', id: action.resume.id, resumeText: previous.resumeText }
+        : null;
+      return saveQueue.enqueue(() => persistAction(action, next, supabase, userId), message => {
+        // The insert was refused for good; drop the unsaved record so the screen matches the database.
+        if (undo) { stateRef.current = reducer(stateRef.current, undo); rawDispatch(undo); }
+        setSaveNotice(message);
+      });
+    }
     return Promise.resolve(true);
   }, [supabase, saveQueue]);
 
@@ -546,7 +561,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const derived = deriveStoreValues(state, Date.now());
 
   return (
-    <StoreCtx.Provider value={{ ...state, accountId, showPricingModal, dispatch, checkPostings, syncStatus, loadError, workspaceClient: supabase, saveWorkspace, retryLoad: hydrate, retrySave: () => saveQueue.retry(), discardUnsaved: async () => { saveQueue.discard(); window.location.reload(); }, ...derived }}>
+    <StoreCtx.Provider value={{ ...state, accountId, showPricingModal, dispatch, checkPostings, syncStatus, saveNotice, dismissSaveNotice: () => setSaveNotice(''), loadError, workspaceClient: supabase, saveWorkspace, retryLoad: hydrate, retrySave: () => saveQueue.retry(), discardUnsaved: async () => { saveQueue.discard(); window.location.reload(); }, ...derived }}>
       {children}
     </StoreCtx.Provider>
   );

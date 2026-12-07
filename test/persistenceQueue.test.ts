@@ -49,4 +49,24 @@ describe('save recovery', () => {
     expect(otherSave).toHaveBeenCalledTimes(1);
     expect(statuses.at(-1)).toEqual({ pending: 0, saving: false, error: '' });
   });
+
+  it('drops a plan-limit rejection and keeps saving later writes', async () => {
+    const queue = new PersistenceQueue(vi.fn());
+    const message = 'Plan limit: Free includes 5 applications. Upgrade or remove a saved application.';
+    const onRejected = vi.fn();
+    const later = vi.fn().mockResolvedValue(undefined);
+    const results = await Promise.all([
+      queue.enqueue(() => Promise.reject({ code: 'P0001', message }), onRejected),
+      queue.enqueue(later),
+    ]);
+    expect(results).toEqual([false, true]);
+    expect(onRejected).toHaveBeenCalledExactlyOnceWith(message);
+    expect(queue.pending).toBe(0);
+  });
+
+  it('still blocks on a plan-limit message without the raise code', async () => {
+    const queue = new PersistenceQueue(vi.fn());
+    expect(await queue.enqueue(() => Promise.reject({ message: 'Plan limit: spoofed' }))).toBe(false);
+    expect(queue.pending).toBe(1);
+  });
 });

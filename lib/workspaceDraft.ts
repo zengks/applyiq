@@ -70,6 +70,16 @@ export function clearAccountDrafts(storage: Storage, ownerId: string) {
   );
   keys.forEach((name) => storage.removeItem(name));
 }
+/** Sign-out form handler: wipe this account's recovery drafts before the session ends. */
+export function clearDraftsOnSignOut(event: { preventDefault(): void }, ownerId: string | null) {
+  if (!ownerId) return;
+  try { clearAccountDrafts(localStorage, ownerId); blockDraftWrites(ownerId); }
+  catch {
+    if (!window.confirm('This browser blocked clearing recovery drafts. Sign out anyway? Clear this site’s browser data before sharing the device.')) { event.preventDefault(); return; }
+    blockDraftWrites(ownerId);
+  }
+}
+
 export function removeWorkspaceDraft(storage: Storage, ownerId: string, jobId: string) {
   storage.removeItem(key(ownerId, jobId));
 }

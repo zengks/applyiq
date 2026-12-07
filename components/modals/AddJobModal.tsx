@@ -64,7 +64,7 @@ function AddJobForm() {
     const saved = await dispatch({ type: 'ADD_APP', app });
     if (!dismissed.current) {
       close();
-      void dispatch({ type: 'OPEN_DETAIL', id: app.id });
+      if (saved) void dispatch({ type: 'OPEN_DETAIL', id: app.id });
     }
     // Verify the link right away so a dead posting is flagged before the user
     // starts working on it.

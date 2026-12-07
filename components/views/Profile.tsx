@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import { useStore } from '@/lib/store';
+import { clearDraftsOnSignOut } from '@/lib/workspaceDraft';
 
 export default function Profile() {
   const {
     email, profileName, profileTitle, resumeText, darkMode,
-    isPro, isTrialing, trialDaysLeft, subscription, dispatch,
+    isPro, isTrialing, trialDaysLeft, subscription, dispatch, accountId,
   } = useStore();
 
   const [name, setName] = useState(profileName);
@@ -195,7 +196,7 @@ export default function Profile() {
       <div style={cardStyle}>
         <h2 style={{ fontSize: 15, fontWeight: 700, color: t.p, margin: '0 0 6px' }}>Session</h2>
         <p style={{ fontSize: 13, color: t.s, margin: '0 0 16px' }}>Sign out of ApplyIQ on this device.</p>
-        <form action="/auth/signout" method="post">
+        <form action="/auth/signout" method="post" onSubmit={event => clearDraftsOnSignOut(event, accountId)}>
           <button
             type="submit"
             style={{ padding: '10px 20px', borderRadius: 9, border: '1px solid #fca5a5', background: 'transparent', color: '#ef4444', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}

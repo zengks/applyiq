@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   DRAFT_TTL_MS,
   clearAccountDrafts,
+  clearDraftsOnSignOut,
+  draftWritesAllowed,
   draftsEnabled,
   setDraftsEnabled,
   readWorkspaceDraft,
@@ -56,6 +58,13 @@ describe('private device draft storage', () => {
     expect(draftsEnabled(localStorage, owner)).toBe(false);
     expect(readWorkspaceDraft(localStorage, other, job, 2000)).not.toBeNull();
     expect(draftsEnabled(localStorage, other)).toBe(true);
+  });
+  it('sign-out clears drafts and blocks further draft writes', () => {
+    setDraftsEnabled(localStorage, owner, true);
+    writeWorkspaceDraft(localStorage, owner, job, draft(), 1000);
+    clearDraftsOnSignOut({ preventDefault() {} }, owner);
+    expect(readWorkspaceDraft(localStorage, owner, job, 2000)).toBeNull();
+    expect(draftWritesAllowed(owner)).toBe(false);
   });
   it('expires at seven days and rejects future or corrupt records', () => {
     writeWorkspaceDraft(localStorage, owner, job, draft(), 1000);
