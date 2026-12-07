@@ -62,9 +62,7 @@ In Supabase Auth, configure the site URL and confirmation redirect URL (`/auth/c
 
 ## Billing setup — on hold
 
-**Leave billing as-is until the user explicitly authorizes resumption.** Coordinate all Stripe work with the existing **Plan Stripe account management** chat. Direct two-way messaging is authorized; billing changes are not. See [Stripe coordination and resume gate](docs/STRIPE_COORDINATION.md) for the designated sandbox, chat IDs, preservation rules, and required CAD Payment Link / USD Pro checkout reconciliation.
-
-The setup notes below describe the existing implementation and future authorized setup; they are not permission to change billing or proof of a complete working payment flow.
+Billing is on hold until the offer is reconciled; see [billing status](docs/BILLING.md). The notes below describe the existing implementation, not a verified payment flow.
 
 The existing code targets monthly and annual Price IDs and a public site URL. The pricing modal reads amounts and currency from Stripe; it does not assume an annual discount. Only Pro has a Checkout path in the existing code. The Free plan needs no card. These implementation details do not settle the intended offer.
 
@@ -81,7 +79,7 @@ Checkout uses a database reservation and Stripe idempotency keys. Repeated attem
 
 ## Current plan limits
 
-These are the current application entitlements, not a reconciled or approved currency/pricing offer. The Stripe coordination hold still applies.
+These are the current application entitlements, not a final pricing offer.
 
 | Capability | Free | Pro and active trial |
 | --- | --- | --- |
@@ -105,7 +103,7 @@ npm run start
 
 Webpack is a supported fallback when the execution environment prevents Turbopack from creating worker sockets. The build downloads the configured Google font.
 
-See [testing and verification](docs/TESTING.md), [dependency maintenance](docs/DEPENDENCIES.md), and the [improvement plan](docs/ROADMAP.md).
+See [testing and verification](docs/TESTING.md), [dependency maintenance](docs/DEPENDENCIES.md), [billing status](docs/BILLING.md), and the [improvement plan](docs/ROADMAP.md).
 
 ## Architecture
 
@@ -122,4 +120,4 @@ See [testing and verification](docs/TESTING.md), [dependency maintenance](docs/D
 
 ## Preview and validation
 
-Open the [protected hosted preview](https://applyiq-preview-git-feat-mobi-2eca61-zengksoutlookcoms-projects.vercel.app) with the owning Vercel account, then sign in to ApplyIQ. The `applyiq-preview` project is linked to this repository in the existing team; deployments are explicit, and automatic Git deployments are disabled. The existing Supabase database has been upgraded to build `17.11.0.011` after a verified private backup. See [the maintenance record](docs/MAINTENANCE_2026-11-02.md) for deployment status and [the runbook](docs/PREVIEW_AND_DATABASE_MAINTENANCE.md) for recovery and preview procedures. The [job-seeker walkthrough](docs/JOB_SEEKER_WALKTHROUGH.md) is ready for voluntary testing and has not been sent to anyone.
+Preview deployments are protected by Vercel Authentication and are deployed explicitly; automatic Git deployments are disabled in `vercel.json`. See [testing and verification](docs/TESTING.md) for repeatable checks and the [job-seeker walkthrough](docs/JOB_SEEKER_WALKTHROUGH.md) for the pilot script.

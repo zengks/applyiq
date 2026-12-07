@@ -6,14 +6,17 @@ The update includes Next.js 16.4.4, React 19.3.1, Stripe 23.1.0, Anthropic SDK 1
 
 On November 22, 2026, the pilot release moved the Next.js runtime to 16.4.6. This stable patch includes the fixes from the [November Next.js security release](https://nextjs.org/blog/november-2026-security-release).
 
+On December 7, 2026, patch and minor updates were applied: Next.js 16.5.1, Anthropic SDK 1.18.0, Supabase JS 2.120.0, Tailwind 4.3.5, Vitest 5.1.2, Vite 8.4.1, and related type and tooling packages. Stripe packages stay at 23.1.0 / 10.2.1 while billing is on hold.
+
 ## Version exceptions
 
 | Package | Installed | Latest checked | Reason |
 | --- | --- | --- | --- |
-| `eslint` | 9.39.5 | 10.14.0 | The current Next.js lint plugin dependencies do not declare support for ESLint 10. |
+| `eslint` | 9.39.5 | 10.16.0 | The current Next.js lint plugin dependencies do not declare support for ESLint 10. |
 | `typescript` | 6.0.3 | 7.0.2 | The current TypeScript ESLint dependencies require TypeScript below 6.1. |
-| `tailwindcss` | 4.3.3 | 4.3.4 | Installing 4.3.4 failed because `@tailwindcss/node@4.3.4` was unavailable. |
-| `@tailwindcss/postcss` | 4.3.3 | 4.3.4 | Kept aligned with the installable Tailwind set. |
+| `@testing-library/jest-dom` | 7.0.1 | 8.0.0 | Major version; review migration notes separately. |
+| `jsdom` | 30.1.3 | 31.0.1 | Major version; review migration notes separately. |
+| `stripe`, `@stripe/stripe-js` | 23.1.0, 10.2.1 | 23.2.0, 10.5.0 | Billing hold. |
 
 No dependency was forced past its peer requirements to make the version list appear current. Recheck these constraints on the next maintenance pass.
 

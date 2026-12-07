@@ -24,7 +24,7 @@ The crowded feature set makes another generic cover-letter generator a weak prod
 - Hardened posting requests and DOCX previews; removed random résumé scores and sample analytics.
 - Added mobile navigation and responsive layouts, repaired setup-wizard and job-to-analysis actions, and deferred the analytics bundle until needed.
 
-Billing remains under the user's leave-as-is hold; see [Stripe coordination](STRIPE_COORDINATION.md). Prior evidence covers test-mode price reads, mocked Stripe calls, and database coordination, not the complete payment flow. After explicit authorization to resume, reconcile the CAD Payment Link and USD Pro checkout with Stripe Manage before billing changes, then complete the agreed sandbox lifecycle and hosted Auth/settings checks in [TESTING.md](TESTING.md). Live payments are not authorized.
+Billing remains on hold; see [billing status](BILLING.md). Prior evidence covers test-mode price reads, mocked Stripe calls, and database coordination, not the complete payment flow.
 
 ## Milestone 1 Complete job workspace — implemented
 
@@ -101,7 +101,6 @@ Track AI cost per completed application, failed-fetch rate, save failure/recover
 
 The non-billing ownership policies for applications, résumés, and profile select/insert now cache `auth.uid()` once per statement. The applied migration preserves roles, ownership predicates, and write checks. Live two-account verification passed. RLS initialization-plan warnings fell from seven to three; the remaining subscription/usage policies are untouched under the billing hold. The security advisor reports no warnings or errors. Keep informational unused indexes until representative usage justifies removal.
 
-The hosted Postgres build is now `17.11.0.011`. The [November 2 maintenance record](MAINTENANCE_2026-11-02.md) documents a fresh, privately stored backup that passed an isolated restore, unchanged pre/post-upgrade data fingerprints, and corrected Vancouver time conversion. The protected Vercel preview passed the synthetic hosted workspace walkthrough, including a confirmation callback. Consenting-user observation and physical-phone testing remain next. Billing remains on hold.
 
 ## Validate before expanding
 
