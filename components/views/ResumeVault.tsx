@@ -19,6 +19,18 @@ export default function ResumeVault() {
     inner: darkMode ? '#151413' : '#f9f7f5',
   };
 
+  function browse() {
+    if (uploading) return;
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.pdf,.docx,.txt,.md';
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) void addResume(file);
+    };
+    input.click();
+  }
+
   function handleDrop(e: React.DragEvent) {
     e.preventDefault();
     setDragging(false);
@@ -75,17 +87,11 @@ export default function ResumeVault() {
           cursor: 'pointer',
           transition: 'all 0.2s',
         }}
-        onClick={() => {
-          if (uploading) return;
-          const input = document.createElement('input');
-          input.type = 'file';
-          input.accept = '.pdf,.docx,.txt,.md';
-          input.onchange = (e) => {
-            const file = (e.target as HTMLInputElement).files?.[0];
-            if (file) void addResume(file);
-          };
-          input.click();
-        }}
+        role="button"
+        tabIndex={0}
+        aria-disabled={uploading}
+        onClick={browse}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); browse(); } }}
       >
         <div style={{ width: 48, height: 48, borderRadius: 14, background: dragging ? '#ec4899' : '#fce7f3', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px' }}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke={dragging ? '#fff' : '#ec4899'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
