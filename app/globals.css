@@ -399,3 +399,12 @@ body.dark {
 @media(max-width:800px){.jp-columns{grid-template-columns:minmax(0,1fr)}.jp-section-heading{align-items:flex-start}.job-workspace .jw-tabs{overflow-x:auto;flex-shrink:0}.job-workspace .jw-tabs button{white-space:nowrap}}
 
 .job-workspace input[type=datetime-local]{min-height:40px;color-scheme:light}.job-workspace[data-theme=dark] input[type=datetime-local]{color-scheme:dark}
+
+/* Privacy and terms pages: restore the document styles Tailwind's base reset removes. */
+.legal h1 { font-size: 26px; font-weight: 800; line-height: 1.25; margin: 0 0 4px; }
+.legal h2 { font-size: 17px; font-weight: 700; margin: 28px 0 8px; }
+.legal p { margin: 0 0 12px; }
+.legal ul { list-style: disc; padding-left: 22px; margin: 0 0 12px; }
+.legal li { margin-bottom: 6px; }
+.legal a { color: #ec4899; }
+@media (max-width: 480px) { .legal { padding: 24px 18px !important; } }

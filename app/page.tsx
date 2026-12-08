@@ -79,10 +79,17 @@ export default function LandingPage() {
           </Link>
         </div>
 
+        {/* Billing is on hold, so promise only what the free plan delivers. */}
         <p style={{ fontSize: 13, color: '#9b968e', marginTop: 20 }}>
-          14-day free trial · No charge until your trial ends · Cancel anytime
+          Free to start · No credit card required
         </p>
       </div>
+
+      <footer style={{ position: 'absolute', bottom: 20, left: 0, right: 0, zIndex: 1, fontSize: 13, color: '#9b968e' }}>
+        <Link href="/privacy" style={{ color: 'inherit' }}>Privacy</Link>
+        {' · '}
+        <Link href="/terms" style={{ color: 'inherit' }}>Terms</Link>
+      </footer>
     </main>
   );
 }

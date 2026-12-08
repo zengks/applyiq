@@ -58,13 +58,8 @@ export default function RegisterPage() {
     <main className="auth-page" style={s.page}>
       <form className="auth-card" style={s.card} onSubmit={handleSubmit}>
         <div style={s.brand}>Create your account</div>
-        <div style={s.subtitle}>Track applications free, or try Pro for 14 days</div>
-
-        <div style={s.notice}>
-          The Free plan needs no card. If you choose Pro, your first 14 days are free after
-          adding a card. Your selected monthly or annual plan then renews automatically;
-          cancel before the trial ends to avoid a charge.
-        </div>
+        {/* Billing is on hold; restore the Pro trial notice from history when it launches. */}
+        <div style={s.subtitle}>Track your job applications for free</div>
 
         {error && <div style={s.error}>{error}</div>}
 
@@ -92,6 +87,10 @@ export default function RegisterPage() {
 
         <p style={{ ...s.footer, marginTop: 12 }}>
           ApplyIQ uses AI to analyze postings. {AI_DATA_NOTICE}
+        </p>
+        <p style={{ ...s.footer, marginTop: 8 }}>
+          By creating an account you agree to the <Link href="/terms" style={s.link}>Terms</Link> and{' '}
+          <Link href="/privacy" style={s.link}>Privacy Policy</Link>.
         </p>
 
         <div style={s.footer}>

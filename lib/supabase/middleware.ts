@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 /** Prefixes reachable without a session. Everything else requires auth. */
 const PUBLIC_PREFIXES = ['/login', '/register', '/auth', '/api/stripe/webhook'];
 /** Public pages with no public subpaths. */
-const PUBLIC_EXACT = ['/', '/forgot-password', '/robots.txt'];
+const PUBLIC_EXACT = ['/', '/forgot-password', '/robots.txt', '/privacy', '/terms'];
 
 /**
  * Refreshes the Supabase session cookie on every request and redirects
