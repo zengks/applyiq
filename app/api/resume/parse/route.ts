@@ -31,7 +31,9 @@ export async function POST(req: Request) {
   let text = '';
   try {
     if (lower.endsWith('.pdf')) {
-      const parser = new PDFParse({ data: bytes, CanvasFactory });
+      // pdf.js transfers the buffer it is given to its worker, leaving it empty; parse a copy
+      // so the original bytes are still there for storage below.
+      const parser = new PDFParse({ data: bytes.slice(), CanvasFactory });
       try {
         const result = await parser.getText();
         text = result.text ?? '';
