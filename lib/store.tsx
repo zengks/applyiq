@@ -248,6 +248,13 @@ function checked<T extends { error: unknown }>(result: T): T {
   return result;
 }
 
+/** Deletes the stored file of a résumé whose row the database refused, so it is not left orphaned. */
+export async function discardRejectedUpload(action: Action, supabase: SupabaseClient) {
+  if (action.type !== 'ADD_RESUME' || !action.resume.filePath) return;
+  const { error } = await supabase.storage.from('resumes').remove([action.resume.filePath]);
+  if (error) console.error('[resume] Could not remove the unsaved file:', error.message);
+}
+
 export async function persistAction(action: Action, state: State, supabase: SupabaseClient, userId: string) {
     switch (action.type) {
       case 'ADD_APP': {
@@ -499,6 +506,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return saveQueue.enqueue(() => persistAction(action, next, supabase, userId), message => {
         // The insert was refused for good; drop the unsaved record so the screen matches the database.
         if (undo) { stateRef.current = reducer(stateRef.current, undo); rawDispatch(undo); }
+        void discardRejectedUpload(action, supabase);
         setSaveNotice(message);
       });
     }

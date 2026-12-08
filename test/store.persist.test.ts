@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { persistAction, INITIAL, type State } from '@/lib/store';
+import { discardRejectedUpload, persistAction, INITIAL, type State } from '@/lib/store';
 import type { Application, Resume } from '@/lib/types';
 
 function makeSupabase() {
@@ -134,5 +134,34 @@ describe('persistAction', () => {
     m.result.error = { message: 'db down', code: 'PGRST000' };
     const state: State = { ...INITIAL, applications: [app()] };
     await expect(persistAction({ type: 'ADD_APP', app: app() }, state, m.client, UID)).rejects.toEqual(m.result.error);
+  });
+});
+
+describe('discardRejectedUpload', () => {
+  const storageClient = (error: { message: string } | null = null) => {
+    const remove = vi.fn().mockResolvedValue({ data: [], error });
+    const from = vi.fn(() => ({ remove }));
+    return { client: { storage: { from } } as unknown as SupabaseClient, from, remove };
+  };
+
+  it('deletes the stored file of a refused résumé', async () => {
+    const s = storageClient();
+    await discardRejectedUpload({ type: 'ADD_RESUME', resume: resume() }, s.client);
+    expect(s.from).toHaveBeenCalledWith('resumes');
+    expect(s.remove).toHaveBeenCalledWith(['user-123/x.pdf']);
+  });
+
+  it('does nothing for a pasted résumé or another action', async () => {
+    const s = storageClient();
+    await discardRejectedUpload({ type: 'ADD_RESUME', resume: resume({ filePath: null }) }, s.client);
+    await discardRejectedUpload({ type: 'DELETE_APP', id: 'a1' }, s.client);
+    expect(s.remove).not.toHaveBeenCalled();
+  });
+
+  it('logs when the file cannot be removed', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await discardRejectedUpload({ type: 'ADD_RESUME', resume: resume() }, storageClient({ message: 'denied' }).client);
+    expect(error).toHaveBeenCalledWith('[resume] Could not remove the unsaved file:', 'denied');
+    error.mockRestore();
   });
 });
