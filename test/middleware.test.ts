@@ -44,6 +44,12 @@ describe('updateSession (auth middleware)', () => {
     expect(res.headers.get('location')).toBeNull();
   });
 
+  it('lets crawlers read robots.txt without a session', async () => {
+    signedOut();
+    const res = await updateSession(reqFor('/robots.txt'));
+    expect(res.headers.get('location')).toBeNull();
+  });
+
   it('lets signed-out users reach the landing page', async () => {
     signedOut();
     const res = await updateSession(reqFor('/'));
