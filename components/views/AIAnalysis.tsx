@@ -153,7 +153,7 @@ export default function AIAnalysis() {
             {aiResult.role && <div style={{ fontSize: 13, fontWeight: 700, color: t.p, marginTop: 8, textAlign: 'center' }}>{aiResult.role}</div>}
             {aiResult.company && <div style={{ fontSize: 12, color: t.m, textAlign: 'center' }}>{aiResult.company}</div>}
             {aiResult.cost && (
-              <div style={{ fontSize: 10, color: t.m, textAlign: 'center', marginTop: 8 }} title={`${aiResult.cost.model} · $${aiResult.cost.monthSpendUsd.toFixed(2)} this month`}>
+              <div style={{ fontSize: 10, color: t.m, textAlign: 'center', marginTop: 8 }} title={aiResult.cost.monthSpendUsd === null ? aiResult.cost.model : `${aiResult.cost.model} · $${aiResult.cost.monthSpendUsd.toFixed(2)} this month`}>
                 Cost: ${aiResult.cost.costUsd.toFixed(4)}
               </div>
             )}

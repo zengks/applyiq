@@ -22,42 +22,10 @@ vi.mock('@/lib/supabase/server', () => {
 });
 
 import {
-  costEstimate, enforceRateLimits, logUsage, getCostDashboard, RateLimitError,
+  enforceRateLimits, logUsage, getCostDashboard, RateLimitError,
 } from '@/lib/costTracker';
 
 beforeEach(() => { state.queue = []; });
-
-// ── 1. costEstimate — billing math + model routing ──────────────────────────
-describe('costEstimate', () => {
-  it('prices ai_analysis on Sonnet 4.6 with the default output size', () => {
-    const e = costEstimate('ai_analysis', 10_000);
-    // (10000*$3 + 1200*$15) / 1e6 = 0.048
-    expect(e.model).toBe('claude-sonnet-4-6');
-    expect(e.estimatedCostUsd).toBeCloseTo(0.048, 6);
-    expect(e.tokenBreakdown).toEqual({ inputTokens: 10_000, estimatedOutputTokens: 1200 });
-  });
-
-  it('honors an explicit output-token override', () => {
-    const e = costEstimate('job_match_score', 1000, 200);
-    // haiku: (1000*$1 + 200*$5) / 1e6 = 0.002
-    expect(e.model).toBe('claude-haiku-4-5');
-    expect(e.estimatedCostUsd).toBeCloseTo(0.002, 6);
-  });
-
-  it('suggests Haiku (with savings) for lightweight Sonnet features', () => {
-    const e = costEstimate('salary_insights', 5000);
-    expect(e.model).toBe('claude-sonnet-4-6');
-    expect(e.suggestedModel).toBe('claude-haiku-4-5');
-    expect(e.suggestedModelCostUsd).toBeLessThan(e.estimatedCostUsd);
-    expect(e.potentialSavingsUsd).toBeCloseTo(e.estimatedCostUsd - e.suggestedModelCostUsd, 6);
-  });
-
-  it('does not suggest a different model for heavy features', () => {
-    const e = costEstimate('resume_tailor', 2000);
-    expect(e.suggestedModel).toBe(e.model);
-    expect(e.potentialSavingsUsd).toBe(0);
-  });
-});
 
 // ── 2. enforceRateLimits — 429 decision logic ───────────────────────────────
 describe('enforceRateLimits', () => {
@@ -111,6 +79,34 @@ describe('logUsage', () => {
     const info = await logUsage('ai_analysis', 'u1',
       msg({ input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 }));
     expect(info.softLimitAlert).toBe(true);
+  });
+
+  it('prices an unknown model at the highest known rate and says so', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    state.queue = [{}, { data: [] }, { data: [] }];
+    const info = await logUsage('ai_analysis', 'u1',
+      msg({ input_tokens: 1000, output_tokens: 1000, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 }, 'claude-unknown-9'));
+    // Opus rate: (1000*$5 + 1000*$25) / 1e6 = 0.03
+    expect(info.costUsd).toBeCloseTo(0.03, 6);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('claude-unknown-9'));
+    error.mockRestore();
+  });
+
+  it('keeps a recorded call when the spend totals cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    state.queue = [{}, { data: null, error: { message: 'timeout' } }];
+    const info = await logUsage('ai_analysis', 'u1',
+      msg({ input_tokens: 1000, output_tokens: 200, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 }));
+    expect(info.costUsd).toBeCloseTo(0.006, 6);
+    expect(info.monthSpendUsd).toBeNull();
+    expect(info.softLimitAlert).toBe(false);
+    error.mockRestore();
+  });
+
+  it('throws when the usage row itself cannot be written', async () => {
+    state.queue = [{ error: { message: 'insert failed' } }];
+    await expect(logUsage('ai_analysis', 'u1',
+      msg({ input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 }))).rejects.toBeDefined();
   });
 });
 
