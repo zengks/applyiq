@@ -58,7 +58,7 @@ it('retains ordinary sign-in and a path to request a confirmation link', async (
   expect(screen.getByRole('link', { name: 'Resend confirmation email' })).toHaveAttribute('href', '/login?resend=confirmation');
 });
 
-it('confirms a fresh PKCE link with its flow ID and only redirects within ApplyIQ', async () => {
+it('confirms a fresh PKCE link with its flow ID and only redirects within Pursora', async () => {
   auth.exchangeCodeForSession.mockResolvedValue({ error: null });
   const url = new URL('https://applyiq.example/auth/callback?code=fresh&sb_flow_id=fresh-flow');
   url.searchParams.set('next', 'https://elsewhere.example/');

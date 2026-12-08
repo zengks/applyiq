@@ -11,8 +11,8 @@ export default function PrivacyPage() {
       <p><em>Last updated: December 7, 2026</em></p>
 
       <p>
-        ApplyIQ is operated by [operator legal name] (&ldquo;we&rdquo;). This policy explains what we collect when you
-        use ApplyIQ, why, who processes it for us, and the choices you have.
+        Pursora is operated by [operator legal name] (&ldquo;we&rdquo;). This policy explains what we collect when you
+        use Pursora, why, who processes it for us, and the choices you have.
       </p>
 
       <h2>What we collect</h2>
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
 
       <h2>How we use it</h2>
       <p>
-        Only to provide ApplyIQ: storing and showing your job search, running the analyses you request, checking whether
+        Only to provide Pursora: storing and showing your job search, running the analyses you request, checking whether
         saved postings are still live, enforcing plan limits, preventing abuse, and sending account emails such as
         sign-up confirmation and password reset. We do not sell your data or use it to train AI models.
       </p>
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
         <li><strong>[email provider]</strong> — delivery of account emails.</li>
       </ul>
       <p>
-        When ApplyIQ checks whether a saved posting is still live, our server visits that posting&rsquo;s link. The page
+        When Pursora checks whether a saved posting is still live, our server visits that posting&rsquo;s link. The page
         content is used only to decide the posting&rsquo;s status and is not stored.
       </p>
 
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
       </p>
 
       <h2>Children</h2>
-      <p>ApplyIQ is not intended for anyone under 16.</p>
+      <p>Pursora is not intended for anyone under 16.</p>
 
       <h2>Changes and contact</h2>
       <p>

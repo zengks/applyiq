@@ -23,7 +23,7 @@ async function syncSubscription(admin: SupabaseClient, sub: Stripe.Subscription)
     if (error) throw error;
     userId = data?.user_id ?? null;
   }
-  if (!userId) throw new Error('Subscription has no ApplyIQ account');
+  if (!userId) throw new Error('Subscription has no Pursora account');
 
   // An old canceled subscription must never replace a newer active one.
   const { data: existing, error: readError } = await admin.from('subscriptions').select('stripe_subscription_id,status').eq('user_id', userId).maybeSingle();

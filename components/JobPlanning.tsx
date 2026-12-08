@@ -325,7 +325,7 @@ export default function JobPlanning({
     try {
       downloadCalendar(
         items.map((item) => interviewCalendarEvent(item, application, includePrivate)),
-        'applyiq-interviews.ics',
+        'pursora-interviews.ics',
       );
       setNotice('Calendar file downloaded. Imports do not sync later changes or send invitations.');
     } catch {
@@ -508,7 +508,7 @@ export default function JobPlanning({
                       onClick={() => {
                         if (
                           window.confirm(
-                            'Cancel this interview in ApplyIQ? Update any imported calendar copy separately.',
+                            'Cancel this interview in Pursora? Update any imported calendar copy separately.',
                           )
                         )
                           void persist('interview', item.id, item.revision, {
@@ -545,7 +545,7 @@ export default function JobPlanning({
               Add contact
             </button>
           </div>
-          <p className="jw-muted">Stored only with this job. No messages are sent from ApplyIQ.</p>
+          <p className="jw-muted">Stored only with this job. No messages are sent from Pursora.</p>
           {loaded && !contacts.length && <p>No contacts yet.</p>}
           {contacts
             .filter((item) => !item.archived)

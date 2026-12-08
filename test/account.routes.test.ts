@@ -65,7 +65,7 @@ describe('account export', () => {
     m.rows.mockImplementation((table: string, from: number) =>
       ({ data: table === 'applications' ? (from === 0 ? page : [{ id: 'app-1000' }]) : [], error: null }));
     const response = await exportData();
-    expect(response.headers.get('Content-Disposition')).toMatch(/^attachment; filename="applyiq-export-/);
+    expect(response.headers.get('Content-Disposition')).toMatch(/^attachment; filename="pursora-export-/);
     const body = await response.json();
     expect(Object.keys(body.tables)).toEqual(EXPORT_TABLES.map(([table]) => table));
     expect(body.tables.applications).toHaveLength(1001);

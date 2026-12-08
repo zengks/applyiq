@@ -14,7 +14,7 @@ The Stripe sandbox currently holds an unreconciled CAD subscription Payment Link
 
 1. Which Stripe sandbox account the app's test credentials belong to, verified from the Stripe dashboard rather than inferred from a test-mode key.
 2. The intended offer: product, currency, interval, prices, trial eligibility, renewal, and cancellation/downgrade behavior.
-3. The customer entry point: Payment Link or in-app Checkout, and how a Stripe customer links to an ApplyIQ account.
+3. The customer entry point: Payment Link or in-app Checkout, and how a Stripe customer links to an Pursora account.
 4. Which existing products, prices, links, portal settings, and webhook endpoints to keep. Preserve experimental records.
 
 ## Sandbox checks after resuming

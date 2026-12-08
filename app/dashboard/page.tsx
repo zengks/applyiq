@@ -47,7 +47,7 @@ function AppShell() {
       {menuOpen && <button className="mobile-nav-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <div className="mobile-nav-bar"><button aria-expanded={menuOpen} aria-controls="app-navigation" onClick={() => setMenuOpen(value => !value)}>☰ Menu</button><span>ApplyIQ</span></div>
+        <div className="mobile-nav-bar"><button aria-expanded={menuOpen} aria-controls="app-navigation" onClick={() => setMenuOpen(value => !value)}>☰ Menu</button><span>Pursora</span></div>
         {syncStatus.pending > 0 && <div role={syncStatus.error ? 'alert' : 'status'} style={{ padding: '12px 24px', background: '#fffbeb', color: '#92400e', zIndex: 110 }}>
           {syncStatus.error || `Saving ${syncStatus.pending} change${syncStatus.pending === 1 ? '' : 's'}…`}
           {syncStatus.error && <button onClick={() => void retrySave()} disabled={syncStatus.saving} style={{ marginLeft: 12 }}>Retry save</button>}

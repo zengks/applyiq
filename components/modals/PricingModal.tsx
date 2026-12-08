@@ -122,7 +122,7 @@ export default function PricingModal() {
         boxShadow: '0 24px 64px rgba(0,0,0,0.18)', animation: 'scaleIn 0.15s ease',
       }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <h2 style={{ fontSize: 26, fontWeight: 800, color: t.p, letterSpacing: '-0.6px', margin: '0 0 8px' }}>Upgrade ApplyIQ</h2>
+          <h2 style={{ fontSize: 26, fontWeight: 800, color: t.p, letterSpacing: '-0.6px', margin: '0 0 8px' }}>Upgrade Pursora</h2>
           <p style={{ fontSize: 14, color: t.s, margin: 0 }}>Land your next job faster with AI-powered tools.</p>
         </div>
 

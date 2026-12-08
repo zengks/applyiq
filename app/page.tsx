@@ -43,7 +43,7 @@ export default function LandingPage() {
         </h1>
 
         <p style={{ fontSize: 18, lineHeight: 1.6, color: '#6b6862', margin: '24px auto 36px', maxWidth: 520 }}>
-          ApplyIQ tracks every application, scores your fit against each job, and uses AI to sharpen
+          Pursora tracks every application, scores your fit against each job, and uses AI to sharpen
           your resume and cover letters — so you apply smarter, not harder.
         </p>
 

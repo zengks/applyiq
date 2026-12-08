@@ -86,7 +86,7 @@ export default function RegisterPage() {
         </button>
 
         <p style={{ ...s.footer, marginTop: 12 }}>
-          ApplyIQ uses AI to analyze postings. {AI_DATA_NOTICE}
+          Pursora uses AI to analyze postings. {AI_DATA_NOTICE}
         </p>
         <p style={{ ...s.footer, marginTop: 8 }}>
           By creating an account you agree to the <Link href="/terms" style={s.link}>Terms</Link> and{' '}

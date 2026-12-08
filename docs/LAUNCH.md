@@ -1,10 +1,10 @@
 # Launch checklist
 
-Steps to take ApplyIQ from preview deployments to a public production site, in order. Each step depends on the ones before it. Keep project IDs, keys, inbox addresses and dashboard URLs out of this repository.
+Steps to take Pursora from preview deployments to a public production site, in order. Each step depends on the ones before it. Keep project IDs, keys, inbox addresses and dashboard URLs out of this repository.
 
 ## 1. Name and domain
 
-- [ ] Choose the product name. "ApplyIQ" is already used by another job-search company; check trademark and app-store conflicts before buying anything.
+- [ ] Secure the name Pursora (renamed from ApplyIQ, which another job-search company uses). Run a USPTO and CIPO trademark search, then buy the domain and claim the app-store and social names.
 - [ ] Register the domain and decide the canonical host (apex or `www`) plus a sending subdomain for email (for example `mail.<domain>`).
 - [ ] If the name changes, replace the brand string across `app/`, `components/`, `lib/` and `docs/` (a plain text search finds every occurrence).
 

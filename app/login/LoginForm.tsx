@@ -32,9 +32,9 @@ export default function LoginForm() {
   return (
     <main className="auth-page" style={s.page}>
       <form className="auth-card" style={s.card} onSubmit={handleSubmit}>
-        <Link href="/" className="auth-mark" style={s.mark} aria-label="ApplyIQ home">A</Link>
+        <Link href="/" className="auth-mark" style={s.mark} aria-label="Pursora home">P</Link>
         <div className="auth-brand" style={s.brand}>Welcome back</div>
-        <div className="auth-subtitle" style={s.subtitle}>Sign in to your ApplyIQ account</div>
+        <div className="auth-subtitle" style={s.subtitle}>Sign in to your Pursora account</div>
 
         {error && (
           <div className="auth-error" style={s.error} role="alert">
@@ -102,7 +102,7 @@ export default function LoginForm() {
         </div>
 
         <div style={s.footer}>
-          New to ApplyIQ? <Link href="/register" className="auth-link" style={s.link}>Create an account</Link>
+          New to Pursora? <Link href="/register" className="auth-link" style={s.link}>Create an account</Link>
         </div>
       </form>
     </main>

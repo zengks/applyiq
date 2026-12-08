@@ -42,7 +42,7 @@ export async function fetchPosting(raw: string, timeoutMs = 12_000): Promise<{ s
         lookup: (_hostname, options, callback) => options.all
           ? callback(null, [address])
           : callback(null, address.address, address.family),
-        headers: { 'User-Agent': 'ApplyIQ/1.0 (job posting availability check)', Accept: 'text/html,application/xhtml+xml', 'Accept-Encoding': 'identity' },
+        headers: { 'User-Agent': 'Pursora/1.0 (job posting availability check)', Accept: 'text/html,application/xhtml+xml', 'Accept-Encoding': 'identity' },
       }, resolve);
       request.on('error', reject);
       request.end();

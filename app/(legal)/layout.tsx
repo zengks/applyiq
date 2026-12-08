@@ -10,7 +10,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
         </p>
         {children}
         <p style={{ marginTop: 32, fontSize: 14 }}>
-          <Link href="/" style={{ color: '#ec4899', fontWeight: 600 }}>← Back to ApplyIQ</Link>
+          <Link href="/" style={{ color: '#ec4899', fontWeight: 600 }}>← Back to Pursora</Link>
         </p>
       </article>
     </main>
