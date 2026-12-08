@@ -9,9 +9,15 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const description = "Manage your job applications and leverage AI to optimize every one.";
+
 export const metadata: Metadata = {
-  title: "ApplyIQ — AI Resume Application Assistant",
-  description: "Manage your job applications and leverage AI to optimize every one.",
+  // Social images need an absolute origin; previews and local builds fall back to localhost.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title: { default: "ApplyIQ — AI Resume Application Assistant", template: "%s — ApplyIQ" },
+  description,
+  openGraph: { type: "website", siteName: "ApplyIQ", title: "ApplyIQ — AI Resume Application Assistant", description },
+  twitter: { card: "summary_large_image" },
 };
 
 // Without this, mobile browsers assume a ~980px canvas and render the desktop

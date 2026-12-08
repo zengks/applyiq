@@ -50,9 +50,9 @@ describe('updateSession (auth middleware)', () => {
     expect(res.headers.get('location')).toBeNull();
   });
 
-  it('lets signed-out visitors read the privacy policy and terms', async () => {
+  it('lets signed-out visitors read the legal pages, icons and social image', async () => {
     signedOut();
-    for (const path of ['/privacy', '/terms']) {
+    for (const path of ['/privacy', '/terms', '/icon', '/apple-icon', '/opengraph-image']) {
       expect((await updateSession(reqFor(path))).headers.get('location')).toBeNull();
     }
   });
