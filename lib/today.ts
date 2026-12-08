@@ -31,6 +31,11 @@ export function validCalendarDate(value: string | null | undefined): value is st
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+/** An application deadline matters only while the job is saved and not yet applied for. */
+export function hasLiveDeadline(application: Application): application is Application & { deadline: string } {
+  return application.status === 'saved' && !validCalendarDate(application.appliedAt) && validCalendarDate(application.deadline);
+}
+
 export function calendarDateFormatter(timeZone: string) {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone,
@@ -62,7 +67,6 @@ export function buildAgenda(
   const bucket = (date: string | null): AgendaGroup =>
     !date ? 'unscheduled' : date < today ? 'overdue' : date === today ? 'today' : 'upcoming';
   for (const application of applications) {
-    const settled = application.status === 'offer' || application.status === 'rejected';
     if (application.nextAction?.trim()) {
       const date = validCalendarDate(application.nextActionDue) ? application.nextActionDue : null;
       // An explicit user action remains useful on settled jobs (e.g. reviewing an offer).
@@ -75,12 +79,7 @@ export function buildAgenda(
         group: application.nextActionDone ? 'completed' : bucket(date),
       });
     }
-    if (
-      !settled &&
-      application.status === 'saved' &&
-      !validCalendarDate(application.appliedAt) &&
-      validCalendarDate(application.deadline)
-    ) {
+    if (hasLiveDeadline(application)) {
       items.push({
         id: `${application.id}:deadline`,
         kind: 'deadline',

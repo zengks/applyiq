@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useStore } from '@/lib/store';
 import { Application, AppStatus } from '@/lib/types';
 import { getLogoColor, getInitial, getMatchColors, formatDeadline, deadlineColor, POSTING_BADGES } from '@/lib/utils';
+import { hasLiveDeadline } from '@/lib/today';
 
 const COLUMNS: { status: AppStatus; label: string; color: string }[] = [
   { status: 'saved',     label: 'Saved',        color: '#9ca3af' },
@@ -124,6 +125,7 @@ function KanbanCard({ app, darkMode, colColor, checking, dragging, onOpen, onDra
   // what `stalePostings` counts.
   const settled = app.status === 'offer' || app.status === 'rejected';
   const posting = settled ? null : POSTING_BADGES[app.postingStatus];
+  const showDeadline = hasLiveDeadline(app);
   const cardBg = darkMode ? '#1c1b19' : '#ffffff';
   const border = darkMode ? 'rgba(255,255,255,0.07)' : '#ede9e4';
   const textP = darkMode ? '#f0ede9' : '#1a1917';
@@ -157,22 +159,22 @@ function KanbanCard({ app, darkMode, colColor, checking, dragging, onOpen, onDra
         <span style={{ background: mc.bg, color: mc.text, fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 20 }}>{app.match}%</span>
       </div>
       <div style={{ fontSize: 13, fontWeight: 700, color: textP, marginBottom: 3, textDecoration: rejected ? 'line-through' : 'none' }}>{app.role}</div>
-      <div style={{ fontSize: 12, color: textM, marginBottom: app.deadline || posting || checking ? 8 : 0 }}>{app.company}</div>
+      <div style={{ fontSize: 12, color: textM, marginBottom: showDeadline || posting || checking ? 8 : 0 }}>{app.company}</div>
       {app.nextAction && <div style={{ fontSize: 11, lineHeight: 1.6, color: textM, marginBottom: 8, textDecoration: app.nextActionDone ? 'line-through' : undefined }}>
         {app.nextActionDone ? '✓ ' : 'Next: '}{app.nextAction}{app.nextActionDue ? ` · ${app.nextActionDue}` : ''}
       </div>}
       {posting && (
         <div
           title={app.postingNote || undefined}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: posting.bg, color: posting.text, border: `1px solid ${posting.border}`, fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 20, marginBottom: app.deadline ? 8 : 0, letterSpacing: '0.02em' }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: posting.bg, color: posting.text, border: `1px solid ${posting.border}`, fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 20, marginBottom: showDeadline ? 8 : 0, letterSpacing: '0.02em' }}
         >
           <span aria-hidden>{posting.icon}</span>{posting.label}
         </div>
       )}
       {checking && !posting && (
-        <div style={{ fontSize: 10, fontWeight: 700, color: textM, marginBottom: app.deadline ? 8 : 0 }}>Checking link…</div>
+        <div style={{ fontSize: 10, fontWeight: 700, color: textM, marginBottom: showDeadline ? 8 : 0 }}>Checking link…</div>
       )}
-      {app.deadline && (
+      {showDeadline && (
         <div style={{ fontSize: 11, fontWeight: 600, color: deadlineColor(app.deadline) }}>
           {formatDeadline(app.deadline)}
         </div>

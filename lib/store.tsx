@@ -8,6 +8,8 @@ import {
   NewJobForm, AppStatus, Subscription, SubStatus, PostingCheckResult, AnalysisInput,
 } from './types';
 import { needsCheck, MAX_URLS_PER_CHECK } from './postingCheck';
+import { hasLiveDeadline } from './today';
+import { daysUntil } from './utils';
 import { PersistenceQueue, type SyncStatus } from './persistenceQueue';
 import { APPLICATION_LIST_FIELDS, mapApplicationRow } from './jobWorkspace';
 import { loadInterviews } from './planning';
@@ -365,9 +367,9 @@ export function deriveStoreValues(state: State, now: number): DerivedValues {
     ? Math.max(0, Math.ceil((new Date(sub.trialEndsAt).getTime() - now) / 86400000))
     : 0;
   const urgentCount = state.applications.filter(a => {
-    if (!a.deadline) return false;
-    const d = Math.ceil((new Date(a.deadline).getTime() - now) / 86400000);
-    return d >= 0 && d <= 3;
+    if (!hasLiveDeadline(a)) return false;
+    const d = daysUntil(a.deadline, new Date(now));
+    return d !== null && d >= 0 && d <= 3;
   }).length;
   // A closed posting only matters while the user might still act on it — once a
   // job is an offer or a rejection, the dead link is just noise.
