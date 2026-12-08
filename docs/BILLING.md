@@ -19,4 +19,4 @@ The Stripe sandbox currently holds an unreconciled CAD subscription Payment Link
 
 ## Sandbox checks after resuming
 
-Exercise in Stripe test mode: Checkout, trial start and end, renewal, failed payment, cancellation, portal changes, webhook delivery and retries, and the resulting app entitlements. Configure trial reminder emails and review Stripe Tax before accepting real payments. Never commit keys, signing secrets, or payment details.
+Set `NEXT_PUBLIC_BILLING_ENABLED=true` locally first; without it the app hides upgrade prompts and refuses checkout. Exercise in Stripe test mode: Checkout, trial start and end, renewal, failed payment, cancellation, portal changes, webhook delivery and retries, and the resulting app entitlements. Configure trial reminder emails and review Stripe Tax before accepting real payments. Never commit keys, signing secrets, or payment details.

@@ -5,6 +5,7 @@ import { useStore } from '@/lib/store';
 import { Application } from '@/lib/types';
 import { getLogoColor, getInitial, STATUS_LABELS, STATUS_COLORS, getMatchColors, deadlineColor, formatDeadline, todayString, greetingPrefix, POSTING_BADGES, postingHeadline } from '@/lib/utils';
 import { hasLiveDeadline } from '@/lib/today';
+import { BILLING_ENABLED } from '@/lib/stripe/config';
 
 export default function Dashboard() {
   const { applications, profileName, darkMode, isPro, isTrialing, trialDaysLeft, stalePostings, dispatch } = useStore();
@@ -309,7 +310,7 @@ function UpgradePromo({ isTrialing, trialDaysLeft, darkMode, dispatch }: {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {/* Upgrade banner */}
-      <div style={{
+      {BILLING_ENABLED && <div style={{
         display: 'flex', alignItems: 'center', gap: 18, padding: '18px 22px', borderRadius: 14,
         background: darkMode ? 'linear-gradient(135deg,#2d0a1e,#1a0d2e)' : 'linear-gradient(135deg,#fdf2f8,#f5f3ff)',
         border: `1px solid ${darkMode ? 'rgba(236,72,153,0.25)' : '#fbcfe8'}`,
@@ -329,7 +330,7 @@ function UpgradePromo({ isTrialing, trialDaysLeft, darkMode, dispatch }: {
         >
           Upgrade to Pro →
         </button>
-      </div>
+      </div>}
 
       {/* Sponsored resources */}
       <div style={{ background: cardBg, borderRadius: 14, border: `1px solid ${border}`, padding: '14px 18px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>

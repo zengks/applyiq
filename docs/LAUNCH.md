@@ -38,8 +38,8 @@ Supabase's built-in email sender is rate-limited and meant for development only.
 
 Launching free-only is supported: the Free plan's limits are enforced by the database, and the landing and signup copy promise only the free plan. See [BILLING.md](BILLING.md) before resuming billing.
 
-- [ ] Decide what "Upgrade to Pro" does while billing is on hold. The pricing dialog and upgrade buttons are still shown, and checkout needs Stripe credentials that production should not have yet.
-- [ ] When billing resumes, restore the Pro trial notice on `/register` from git history and re-check the landing copy.
+- [x] Hide "Upgrade to Pro" while billing is on hold. Upgrade prompts and checkout only appear when `NEXT_PUBLIC_BILLING_ENABLED=true`; leave it unset in production.
+- [ ] When billing resumes, set `NEXT_PUBLIC_BILLING_ENABLED=true` (a build-time value, so redeploy), restore the Pro trial notice on `/register` from git history and re-check the landing copy.
 
 ## 6. Before announcing
 

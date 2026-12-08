@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({
   getUser: vi.fn(), read: vi.fn(), write: vi.fn(), reserve: vi.fn(),
-  customer: vi.fn(), history: vi.fn(), checkout: vi.fn(), pending: vi.fn(), retrieve: vi.fn(), signature: vi.fn(),
+  billing: true, customer: vi.fn(), history: vi.fn(), checkout: vi.fn(), pending: vi.fn(), retrieve: vi.fn(), signature: vi.fn(),
 }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { getUser: m.getUser } }),
@@ -22,6 +22,7 @@ vi.mock('@/lib/stripe/server', () => ({ stripe: {
   webhooks: { constructEvent: m.signature },
 } }));
 vi.mock('@/lib/stripe/config', () => ({
+  get BILLING_ENABLED() { return m.billing; },
   TRIAL_DAYS: 14, SITE_URL: 'https://applyiq.example',
   PRICE_IDS: { monthly: 'price_monthly', annual: 'price_annual' },
   priceIdForPlan: (plan: string) => `price_${plan}`,
@@ -40,6 +41,7 @@ const eventRequest = () => new Request('https://applyiq.example/api/stripe/webho
 
 beforeEach(() => {
   vi.resetAllMocks();
+  m.billing = true;
   m.getUser.mockResolvedValue({ data: { user: { id: 'user-owned', email: 'test@example.invalid' } } });
   m.read.mockResolvedValue({ data: { stripe_customer_id: 'cus_owned' }, error: null });
   m.write.mockResolvedValue({ error: null });
@@ -51,6 +53,14 @@ beforeEach(() => {
 });
 
 describe('checkout correctness', () => {
+  it('refuses checkout without touching Stripe while billing is switched off', async () => {
+    m.billing = false;
+    const response = await checkout(request());
+    expect(response.status).toBe(503);
+    expect(m.getUser).not.toHaveBeenCalled();
+    expect(m.customer).not.toHaveBeenCalled();
+    expect(m.checkout).not.toHaveBeenCalled();
+  });
   it('reuses an existing open checkout after a retry instead of creating another', async () => {
     m.pending.mockResolvedValue({ data: [{ client_reference_id: 'user-owned', metadata: { checkout_request_id: 'stable-reservation' }, url: 'https://checkout.stripe.com/existing' }] });
     const response = await checkout(request());

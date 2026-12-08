@@ -1,6 +1,7 @@
 'use client';
 
 import { useStore } from '@/lib/store';
+import { BILLING_ENABLED } from '@/lib/stripe/config';
 
 export default function TrialBanner() {
   const { showTrialBanner, showExpiredBanner, trialDaysLeft, trialDaysTotal, darkMode, dispatch } = useStore();
@@ -22,14 +23,11 @@ export default function TrialBanner() {
             <div style={{ height: '100%', width: `${trialPct}%`, background: '#f59e0b', borderRadius: 2 }} />
           </div>
         </div>
-        <button onClick={() => dispatch({ type: 'OPEN_PRICING' })} style={{ background: '#f59e0b', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', flexShrink: 0 }}>
-          Upgrade Now
-        </button>
       </div>
     );
   }
 
-  if (showExpiredBanner) {
+  if (showExpiredBanner && BILLING_ENABLED) {
     const bg = darkMode ? 'rgba(236,72,153,0.1)' : '#fce7f3';
     const borderB = darkMode ? 'rgba(236,72,153,0.2)' : '#f9a8d4';
     const textMain = darkMode ? '#f9a8d4' : '#9d174d';

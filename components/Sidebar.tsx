@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useStore } from '@/lib/store';
+import { BILLING_ENABLED } from '@/lib/stripe/config';
 import { ActiveView } from '@/lib/types';
 import { VERSION_LABEL } from '@/lib/version';
 import WhatsNewModal from '@/components/modals/WhatsNewModal';
@@ -185,7 +186,7 @@ export default function Sidebar({ open = false, onNavigate }: { open?: boolean; 
       </nav>
 
       {/* Trial / Pro widget */}
-      {!isPro && (showTrialBanner || showExpiredBanner) && (
+      {!isPro && (showTrialBanner || (showExpiredBanner && BILLING_ENABLED)) && (
         <div style={{
           margin: '0 10px 10px', padding: '12px 14px', borderRadius: 10,
           background: darkMode ? 'rgba(245,158,11,0.1)' : '#fffbeb',
@@ -197,9 +198,12 @@ export default function Sidebar({ open = false, onNavigate }: { open?: boolean; 
           <div style={{ height: 3, background: darkMode ? 'rgba(255,255,255,0.1)' : '#fde68a', borderRadius: 2, overflow: 'hidden', margin: '6px 0' }}>
             <div style={{ height: '100%', width: `${trialPct}%`, background: '#f59e0b', borderRadius: 2 }} />
           </div>
-          <button onClick={() => dispatch({ type: 'OPEN_PRICING' })} style={{ width: '100%', marginTop: 9, background: '#f59e0b', color: '#fff', border: 'none', borderRadius: 7, padding: 7, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-            Upgrade to Pro →
-          </button>
+          {/* A trialing user has already subscribed, so only an ended trial gets an upgrade button. */}
+          {showExpiredBanner && (
+            <button onClick={() => dispatch({ type: 'OPEN_PRICING' })} style={{ width: '100%', marginTop: 9, background: '#f59e0b', color: '#fff', border: 'none', borderRadius: 7, padding: 7, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+              Upgrade to Pro →
+            </button>
+          )}
         </div>
       )}
       {isPro && (
