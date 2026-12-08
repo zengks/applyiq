@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { normalizeJobUrl } from '@/lib/ai';
 import {
   classifyResponse, networkFailureOutcome, safeFetchUrl,
@@ -64,6 +64,18 @@ export async function POST(req: NextRequest) {
 
   const targets: Target[] = (owned ?? [])
     .filter((row): row is Target => typeof row.url === 'string' && row.url.trim().length > 0);
+  if (targets.length === 0) return NextResponse.json({ results: [] });
+
+  // Counted per URL, so the cap is the same however the checks are batched.
+  const { error: limitError } = await createAdminClient()
+    .rpc('reserve_posting_checks', { account_id: user.id, urls: targets.length });
+  if (limitError) {
+    if (limitError.message?.startsWith('Usage limit:')) {
+      return NextResponse.json({ error: limitError.message }, { status: 429 });
+    }
+    console.error('[posting-status] rate-limit reservation failed:', limitError);
+    return NextResponse.json({ error: 'Could not check your job links right now.' }, { status: 500 });
+  }
 
   const results: PostingCheckResult[] = [];
   for (let i = 0; i < targets.length; i += 5) {
