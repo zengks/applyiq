@@ -137,6 +137,52 @@ describe('persistAction', () => {
   });
 });
 
+describe('persistAction DELETE_RESUME', () => {
+  function client(materials: { data: unknown[] | null; error: { message: string } | null }) {
+    const calls: string[] = [];
+    const del = vi.fn(() => { const q = { eq: vi.fn(() => q), then: (ok: (v: unknown) => void) => ok({ error: null }) }; return q; });
+    const lookup = { select: vi.fn(() => lookup), eq: vi.fn(() => lookup), limit: vi.fn(() => Promise.resolve(materials)) };
+    const from = vi.fn((table: string) => { calls.push(table); return table === 'resumes' ? { delete: del } : lookup; });
+    const rpc = vi.fn().mockResolvedValue({ error: null });
+    const remove = vi.fn().mockResolvedValue({ error: null });
+    const c = { from, rpc, storage: { from: () => ({ remove }) } } as unknown as SupabaseClient;
+    return { c, calls, del, lookup, rpc, remove };
+  }
+  const removed = resume({ id: 'r1', isDefault: true, filePath: 'user-123/x.pdf' });
+  const after: State = { ...INITIAL, resumes: [resume({ id: 'r2', isDefault: true })] };
+
+  it('deletes the row, moves the default and removes an unreferenced file', async () => {
+    const m = client({ data: [], error: null });
+    await persistAction({ type: 'DELETE_RESUME', resume: removed }, after, m.c, UID);
+    expect(m.calls[0]).toBe('resumes');
+    expect(m.rpc).toHaveBeenCalledWith('set_default_resume', { resume_id: 'r2' });
+    expect(m.lookup.eq).toHaveBeenCalledWith('body->>filePath', 'user-123/x.pdf');
+    expect(m.remove).toHaveBeenCalledWith(['user-123/x.pdf']);
+  });
+
+  it('keeps the file while a job workspace version links to it', async () => {
+    const m = client({ data: [{ id: 'mat-1' }], error: null });
+    await persistAction({ type: 'DELETE_RESUME', resume: removed }, after, m.c, UID);
+    expect(m.remove).not.toHaveBeenCalled();
+  });
+
+  it('keeps the file when the reference check fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const m = client({ data: null, error: { message: 'timeout' } });
+    await persistAction({ type: 'DELETE_RESUME', resume: removed }, after, m.c, UID);
+    expect(m.remove).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it('leaves the default alone when a non-active résumé is removed', async () => {
+    const m = client({ data: [], error: null });
+    await persistAction({ type: 'DELETE_RESUME', resume: resume({ id: 'r3', isDefault: false, filePath: null }) }, after, m.c, UID);
+    expect(m.rpc).not.toHaveBeenCalled();
+    expect(m.calls).toEqual(['resumes']);
+  });
+});
+
 describe('discardRejectedUpload', () => {
   const storageClient = (error: { message: string } | null = null) => {
     const remove = vi.fn().mockResolvedValue({ data: [], error });
@@ -161,7 +207,7 @@ describe('discardRejectedUpload', () => {
   it('logs when the file cannot be removed', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     await discardRejectedUpload({ type: 'ADD_RESUME', resume: resume() }, storageClient({ message: 'denied' }).client);
-    expect(error).toHaveBeenCalledWith('[resume] Could not remove the unsaved file:', 'denied');
+    expect(error).toHaveBeenCalledWith('[resume] Could not remove the stored file:', 'denied');
     error.mockRestore();
   });
 });

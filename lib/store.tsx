@@ -97,6 +97,7 @@ export type Action =
   | { type: 'SET_DEFAULT_RESUME'; id: string }
   | { type: 'ADD_RESUME'; resume: Resume }
   | { type: 'UNDO_ADD_RESUME'; id: string; resumeText: string }
+  | { type: 'DELETE_RESUME'; resume: Resume }
   | { type: 'POSTING_CHECK_START'; ids: string[] }
   | { type: 'POSTING_CHECK_DONE'; results: PostingCheckResult[] }
   | { type: 'POSTING_CHECK_FAIL'; ids: string[]; message: string };
@@ -191,6 +192,13 @@ export function reducer(state: State, action: Action): State {
     case 'SET_DEFAULT_RESUME': return { ...state, resumeText: state.resumes.find(r => r.id === action.id)?.text ?? state.resumeText, resumes: state.resumes.map(r => ({ ...r, isDefault: r.id === action.id })) };
     case 'ADD_RESUME': return { ...state, resumeText: action.resume.isDefault ? action.resume.text : state.resumeText, resumes: [action.resume, ...state.resumes] };
     case 'UNDO_ADD_RESUME': return { ...state, resumeText: action.resumeText, resumes: state.resumes.filter(r => r.id !== action.id) };
+    case 'DELETE_RESUME': {
+      const resumes = state.resumes.filter(r => r.id !== action.resume.id);
+      // Removing the active résumé promotes the newest remaining one; with none left the profile text stays.
+      if (!action.resume.isDefault || !resumes.length) return { ...state, resumes };
+      const [first, ...rest] = resumes;
+      return { ...state, resumeText: first.text, resumes: [{ ...first, isDefault: true }, ...rest] };
+    }
     case 'POSTING_CHECK_START':
       return {
         ...state,
@@ -239,7 +247,7 @@ function resumeRow(r: Resume, userId: string) {
 
 const PERSISTED_ACTIONS = new Set([
   'ADD_APP', 'UPDATE_APP_STATUS', 'UPDATE_APP_NOTES', 'UPDATE_APP_ACTION', 'UPDATE_APP_DEADLINE', 'DELETE_APP',
-  'POSTING_CHECK_DONE', 'ADD_RESUME', 'SET_DEFAULT_RESUME', 'SET_PROFILE', 'SET_DARK',
+  'POSTING_CHECK_DONE', 'ADD_RESUME', 'DELETE_RESUME', 'SET_DEFAULT_RESUME', 'SET_PROFILE', 'SET_DARK',
   'SET_BILLING', 'CLOSE_ONBOARDING',
 ]);
 
@@ -248,11 +256,15 @@ function checked<T extends { error: unknown }>(result: T): T {
   return result;
 }
 
+// A leftover file is only wasted space and account deletion clears the folder, so failures are logged, not retried.
+async function removeStoredFile(supabase: SupabaseClient, path: string) {
+  const { error } = await supabase.storage.from('resumes').remove([path]);
+  if (error) console.error('[resume] Could not remove the stored file:', error.message);
+}
+
 /** Deletes the stored file of a résumé whose row the database refused, so it is not left orphaned. */
 export async function discardRejectedUpload(action: Action, supabase: SupabaseClient) {
-  if (action.type !== 'ADD_RESUME' || !action.resume.filePath) return;
-  const { error } = await supabase.storage.from('resumes').remove([action.resume.filePath]);
-  if (error) console.error('[resume] Could not remove the unsaved file:', error.message);
+  if (action.type === 'ADD_RESUME' && action.resume.filePath) await removeStoredFile(supabase, action.resume.filePath);
 }
 
 export async function persistAction(action: Action, state: State, supabase: SupabaseClient, userId: string) {
@@ -291,6 +303,20 @@ export async function persistAction(action: Action, state: State, supabase: Supa
           const row = resumeRow(r, userId);
           checked(await supabase.from('resumes').upsert({ ...row, is_default: false }).select('id').single());
           if (r.isDefault) checked(await supabase.rpc('set_default_resume', { resume_id: r.id }));
+        }
+        break;
+      }
+      case 'DELETE_RESUME': {
+        checked(await supabase.from('resumes').delete().eq('user_id', userId).eq('id', action.resume.id));
+        const promoted = state.resumes.find(r => r.isDefault);
+        if (action.resume.isDefault && promoted) checked(await supabase.rpc('set_default_resume', { resume_id: promoted.id }));
+        const path = action.resume.filePath;
+        if (path) {
+          // Résumé versions saved in job workspaces link to the same file; keep it while any does.
+          const { data, error } = await supabase.from('application_materials').select('id')
+            .eq('user_id', userId).eq('body->>filePath', path).limit(1);
+          if (error) console.error('[resume] Kept the stored file; could not check job workspaces:', error.message);
+          else if (!data?.length) await removeStoredFile(supabase, path);
         }
         break;
       }
