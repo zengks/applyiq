@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Application } from '@/lib/types';
-import { buildAgenda, calendarLabel, validCalendarDate } from '@/lib/today';
+import { buildAgenda, calendarLabel, hasLiveDeadline, validCalendarDate } from '@/lib/today';
 const app = (id: string, values: Partial<Application> = {}): Application => ({
   id,
   company: 'Acme',
@@ -105,5 +105,15 @@ describe('date-only daily agenda', () => {
       date: '2026-11-02',
       group: 'today',
     });
+  });
+});
+
+describe('hasLiveDeadline', () => {
+  it('is true only for saved, unsubmitted jobs with a valid deadline', () => {
+    expect(hasLiveDeadline(app('a', { deadline: '2026-06-25' }))).toBe(true);
+    expect(hasLiveDeadline(app('b', { deadline: null }))).toBe(false);
+    expect(hasLiveDeadline(app('c', { deadline: '2026-06-25', status: 'applied' }))).toBe(false);
+    expect(hasLiveDeadline(app('d', { deadline: '2026-06-25', appliedAt: '2026-06-20' }))).toBe(false);
+    expect(hasLiveDeadline(app('e', { deadline: '2026-02-30' }))).toBe(false);
   });
 });

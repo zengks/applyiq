@@ -37,10 +37,14 @@ export function getMatchColors(score: number): { text: string; bg: string } {
   return { text: '#ef4444', bg: '#fef2f2' };
 }
 
-export function daysUntil(deadline: string | null): number | null {
-  if (!deadline) return null;
-  const diff = new Date(deadline).getTime() - Date.now();
-  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+/** Whole calendar days from the viewer's local today to a `YYYY-MM-DD` deadline (0 = today). */
+export function daysUntil(deadline: string | null, now: Date = new Date()): number | null {
+  const m = deadline ? /^(\d{4})-(\d{2})-(\d{2})/.exec(deadline) : null;
+  if (!m) return null;
+  // Both sides as UTC midnights of calendar dates, so time of day and DST shifts drop out.
+  const due = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((due - today) / 86_400_000);
 }
 
 export function formatDeadline(deadline: string | null): string {

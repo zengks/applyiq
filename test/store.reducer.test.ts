@@ -129,7 +129,12 @@ describe('reducer', () => {
     expect(ok.aiResult).toEqual(aiResult);
 
     const err = reducer(started, { type: 'AI_ERROR', message: 'boom' });
-    expect(err).toMatchObject({ aiLoading: false, aiError: true, aiErrorMsg: 'boom' });
+    expect(err).toMatchObject({ aiLoading: false, aiError: true, aiErrorMsg: 'boom', analysisShown: false });
+
+    // Re-running after a result: a failure brings the previous result back.
+    const rerunFailed = reducer(reducer(ok, { type: 'AI_START' }), { type: 'AI_ERROR', message: 'rate limited' });
+    expect(rerunFailed).toMatchObject({ aiError: true, analysisShown: true });
+    expect(rerunFailed.aiResult).toEqual(aiResult);
 
     const reset = reducer(ok, { type: 'AI_RESET' });
     expect(reset).toMatchObject({ analysisShown: false, aiResult: null, jobDescription: '', jobUrl: '' });

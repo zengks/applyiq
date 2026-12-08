@@ -15,6 +15,15 @@ export default function Profile() {
   const [title, setTitle] = useState(profileTitle);
   const [resume, setResume] = useState(resumeText);
   const [saved, setSaved] = useState(false);
+  // When the profile changes outside this form (setup wizard, or a save that trims or defaults
+  // a field), take the new values so the form neither shows stale text nor stays "dirty".
+  const [stored, setStored] = useState({ profileName, profileTitle, resumeText });
+  if (stored.profileName !== profileName || stored.profileTitle !== profileTitle || stored.resumeText !== resumeText) {
+    setStored({ profileName, profileTitle, resumeText });
+    setName(profileName);
+    setTitle(profileTitle);
+    setResume(resumeText);
+  }
   const [billingLoading, setBillingLoading] = useState(false);
   const [billingError, setBillingError] = useState('');
 
@@ -111,25 +120,26 @@ export default function Profile() {
         <h2 style={{ fontSize: 15, fontWeight: 700, color: t.p, margin: '0 0 18px' }}>Personal Details</h2>
 
         <div style={{ marginBottom: 16 }}>
-          <label style={labelStyle}>Email</label>
-          <input style={{ ...inputStyle, color: t.m, cursor: 'not-allowed' }} value={email} disabled readOnly />
+          <label htmlFor="profile-email" style={labelStyle}>Email</label>
+          <input id="profile-email" style={{ ...inputStyle, color: t.m, cursor: 'not-allowed' }} value={email} disabled readOnly />
           <div style={{ fontSize: 11, color: t.m, marginTop: 6 }}>Your email is managed through your login and can&apos;t be changed here.</div>
         </div>
 
         <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 16 }}>
           <div>
-            <label style={labelStyle}>Full Name</label>
-            <input style={inputStyle} placeholder="Jane Smith" value={name} onChange={e => setName(e.target.value)} />
+            <label htmlFor="profile-name" style={labelStyle}>Full Name</label>
+            <input id="profile-name" style={inputStyle} placeholder="Jane Smith" value={name} onChange={e => setName(e.target.value)} />
           </div>
           <div>
-            <label style={labelStyle}>Job Title / Field</label>
-            <input style={inputStyle} placeholder="Senior Software Engineer" value={title} onChange={e => setTitle(e.target.value)} />
+            <label htmlFor="profile-title" style={labelStyle}>Job Title / Field</label>
+            <input id="profile-title" style={inputStyle} placeholder="Senior Software Engineer" value={title} onChange={e => setTitle(e.target.value)} />
           </div>
         </div>
 
         <div style={{ marginBottom: 18 }}>
-          <label style={labelStyle}>Resume Text</label>
+          <label htmlFor="profile-resume" style={labelStyle}>Resume Text</label>
           <textarea
+            id="profile-resume"
             style={{ ...inputStyle, minHeight: 160, resize: 'vertical', lineHeight: 1.6 }}
             placeholder="Paste your resume text here. This is what the AI uses to score your fit."
             value={resume}

@@ -51,6 +51,8 @@ describe('deriveStoreValues', () => {
         app(new Date(NOW + 2 * DAY).toISOString().slice(0, 10)), // urgent
         app(new Date(NOW + 3 * DAY).toISOString().slice(0, 10)), // urgent
         app(new Date(NOW + 10 * DAY).toISOString().slice(0, 10)), // far → ignored
+        app(new Date(NOW + DAY).toISOString().slice(0, 10), { status: 'applied' }), // already applied → ignored
+        app(new Date(NOW + DAY).toISOString().slice(0, 10), { appliedAt: '2026-06-20' }), // submitted → ignored
       ],
     };
     expect(deriveStoreValues(state, NOW).urgentCount).toBe(2);

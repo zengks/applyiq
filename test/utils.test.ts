@@ -7,7 +7,8 @@ import {
 import type { AppStatus } from '@/lib/types';
 
 // 2026-06-22T12:00:00Z — a stable clock for date-based functions.
-const FIXED = new Date('2026-06-22T12:00:00Z').getTime();
+// Deadlines are local calendar dates, so their tests pin local time, not a UTC instant.
+const LOCAL_NOON = new Date(2026, 5, 22, 12);
 
 afterEach(() => vi.useRealTimers());
 
@@ -48,9 +49,20 @@ describe('daysUntil', () => {
   it('returns null for null', () => {
     expect(daysUntil(null)).toBeNull();
   });
-  it('computes ceil days to the deadline', () => {
+  it('counts local calendar days, whatever the time of day', () => {
+    const lateEvening = new Date(2026, 11, 10, 23, 30);
+    const earlyMorning = new Date(2026, 11, 10, 0, 15);
+    for (const now of [lateEvening, earlyMorning]) {
+      expect(daysUntil('2026-12-10', now)).toBe(0);
+      expect(daysUntil('2026-12-11', now)).toBe(1);
+      expect(daysUntil('2026-12-09', now)).toBe(-1);
+    }
+    expect(daysUntil('2026-03-09', new Date(2026, 2, 7, 12))).toBe(2); // across a DST change
+    expect(daysUntil('not a date', lateEvening)).toBeNull();
+  });
+  it('computes days to the deadline', () => {
     vi.useFakeTimers();
-    vi.setSystemTime(FIXED);
+    vi.setSystemTime(LOCAL_NOON);
     expect(daysUntil('2026-06-22')).toBeLessThanOrEqual(0); // already past noon today
     expect(daysUntil('2026-06-25')).toBe(3);
     expect(daysUntil('2026-06-19')).toBeLessThan(0);
@@ -60,7 +72,7 @@ describe('daysUntil', () => {
 describe('formatDeadline', () => {
   it('handles null and bands', () => {
     vi.useFakeTimers();
-    vi.setSystemTime(FIXED);
+    vi.setSystemTime(LOCAL_NOON);
     expect(formatDeadline(null)).toBe('');
     expect(formatDeadline('2026-06-10')).toBe('Overdue');
     expect(formatDeadline('2026-06-25')).toBe('3d left');
@@ -70,7 +82,7 @@ describe('formatDeadline', () => {
 describe('deadlineColor', () => {
   it('maps urgency to colors', () => {
     vi.useFakeTimers();
-    vi.setSystemTime(FIXED);
+    vi.setSystemTime(LOCAL_NOON);
     expect(deadlineColor(null)).toBe('#9ca3af');
     expect(deadlineColor('2026-06-22')).toBe('#ef4444'); // <= 1 red
     expect(deadlineColor('2026-06-24')).toBe('#f59e0b'); // <= 3 amber

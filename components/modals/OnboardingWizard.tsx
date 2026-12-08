@@ -9,9 +9,11 @@ export default function OnboardingWizard() {
   const [title, setTitle] = useState(profileTitle);
   const [resume, setResume] = useState(resumeText);
   const [parsing, setParsing] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   async function uploadResumeFile(file: File) {
     setParsing(true);
+    setUploadError('');
     try {
       const form = new FormData();
       form.append('file', file);
@@ -19,8 +21,9 @@ export default function OnboardingWizard() {
       const res = await fetch('/api/resume/parse', { method: 'POST', body: form });
       const data = await res.json();
       if (res.ok && data.text) setResume(data.text);
+      else setUploadError(data.error || 'Could not read that file.');
     } catch {
-      // leave the textarea as-is on failure
+      setUploadError('Upload failed. Check your connection and try again.');
     } finally {
       setParsing(false);
     }
@@ -107,13 +110,15 @@ export default function OnboardingWizard() {
             <h2 style={{ fontSize: 20, fontWeight: 800, color: textPrimary, marginBottom: 8, letterSpacing: '-0.3px' }}>Paste Your Resume</h2>
             <p style={{ fontSize: 14, color: textSecondary, marginBottom: 20, lineHeight: 1.6 }}>This helps our AI match you to jobs accurately. You can update it anytime in Resume Vault.</p>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-              <label style={{ ...labelStyle, marginBottom: 0 }}>Resume Text</label>
+              <label htmlFor="onboarding-resume" style={{ ...labelStyle, marginBottom: 0 }}>Resume Text</label>
               <button type="button" onClick={pickResumeFile} disabled={parsing}
                 style={{ fontSize: 12, fontWeight: 700, color: '#ec4899', background: 'transparent', border: 'none', cursor: parsing ? 'default' : 'pointer', fontFamily: 'inherit' }}>
                 {parsing ? 'Reading file…' : '↑ Upload PDF / DOCX / TXT'}
               </button>
             </div>
+            {uploadError && <p role="alert" style={{ fontSize: 12, color: '#ef4444', margin: '0 0 8px' }}>{uploadError}</p>}
             <textarea
+              id="onboarding-resume"
               style={{ ...inputStyle, minHeight: 200, resize: 'vertical', lineHeight: 1.6 }}
               placeholder="Paste your full resume text here..."
               value={resume}

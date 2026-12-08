@@ -21,6 +21,7 @@ export function mapStripeSubscription(sub: Stripe.Subscription): SubscriptionRow
     status: sub.status,
     trial_ends_at: sub.trial_end ? new Date(sub.trial_end * 1000).toISOString() : null,
     current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
-    cancel_at_period_end: sub.cancel_at_period_end,
+    // The customer portal schedules cancellations with cancel_at and leaves cancel_at_period_end false.
+    cancel_at_period_end: sub.cancel_at_period_end || sub.cancel_at != null,
   };
 }

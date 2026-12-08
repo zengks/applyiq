@@ -95,7 +95,7 @@ describe('Today view', () => {
     });
     fireEvent.click(within(card).getByRole('button', { name: 'Reschedule' }));
     fireEvent.click(within(card).getByRole('button', { name: 'Save date' }));
-    await screen.findByText('Date change is queued. Keep this page open and use Retry save above.');
+    await screen.findByText('Not saved yet. See the message at the top of the page.');
     expect(screen.queryByText('Date saved.')).not.toBeInTheDocument();
   });
   it.each([

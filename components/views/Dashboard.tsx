@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useStore } from '@/lib/store';
 import { Application } from '@/lib/types';
 import { getLogoColor, getInitial, STATUS_LABELS, STATUS_COLORS, getMatchColors, deadlineColor, formatDeadline, todayString, greetingPrefix, POSTING_BADGES, postingHeadline } from '@/lib/utils';
+import { hasLiveDeadline } from '@/lib/today';
 
 export default function Dashboard() {
   const { applications, profileName, darkMode, isPro, isTrialing, trialDaysLeft, stalePostings, dispatch } = useStore();
@@ -27,7 +28,7 @@ export default function Dashboard() {
   const interviewRate = applied.length ? Math.round((interviews.length / applied.length) * 100) : 0;
 
   const recent = [...applications].slice(0, 6);
-  const withDeadlines = applications.filter(a => a.deadline).sort((a, b) => new Date(a.deadline!).getTime() - new Date(b.deadline!).getTime()).slice(0, 4);
+  const withDeadlines = applications.filter(hasLiveDeadline).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 4);
   const topMatches = [...applications].sort((a, b) => b.match - a.match).slice(0, 3);
 
   const firstName = profileName?.split(' ')[0] || 'there';

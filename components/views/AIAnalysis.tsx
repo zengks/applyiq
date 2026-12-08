@@ -128,7 +128,10 @@ export default function AIAnalysis() {
             <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
           <div style={{ fontSize: 15, fontWeight: 600, color: t.p }}>Analysis failed</div>
-          <div style={{ fontSize: 13, color: t.s, textAlign: 'center', maxWidth: 380 }}>{aiErrorMsg || 'Check your connection or try a different job description.'}</div>
+          <div style={{ fontSize: 13, color: t.s, textAlign: 'center', maxWidth: 380 }}>
+            {aiErrorMsg || 'Check your connection or try a different job description.'}
+            {analysisShown && ' Your previous result is shown below.'}
+          </div>
           <button onClick={handleAnalyze} style={{ padding: '9px 20px', background: '#ec4899', color: '#fff', border: 'none', borderRadius: 9, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
             Try Again
           </button>
@@ -215,7 +218,7 @@ export default function AIAnalysis() {
                   </div>
                   <div style={{ display: 'flex', gap: 10 }}>
                     <button onClick={handleAnalyze} style={{ padding: '9px 18px', background: t.inner, color: t.s, border: `1px solid ${t.d}`, borderRadius: 9, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-                      Regenerate
+                      Re-run analysis
                     </button>
                     <button onClick={copyLetter} style={{ padding: '9px 18px', background: coverCopied ? '#059669' : '#ec4899', color: '#fff', border: 'none', borderRadius: 9, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', transition: 'background 0.2s' }}>
                       {coverCopied ? '✓ Copied!' : 'Copy'}

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AI_DATA_NOTICE } from '@/lib/ai';
 
-export const metadata: Metadata = { title: 'Privacy Policy — ApplyIQ' };
+export const metadata: Metadata = { title: 'Privacy Policy' };
 
 export default function PrivacyPage() {
   return (

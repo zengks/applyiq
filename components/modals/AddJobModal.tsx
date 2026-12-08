@@ -77,7 +77,7 @@ function AddJobForm() {
   return (
     <>
       <div onClick={close} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 50 }} />
-      <div role="dialog" aria-modal="true" aria-labelledby="add-job-title" style={{
+      <div role="dialog" aria-modal="true" aria-labelledby="add-job-title" onKeyDown={e => { if (e.key === 'Escape') close(); }} style={{
         position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)',
         width: 520, maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100dvh - 24px)', overflowY: 'auto', background: t.card, borderRadius: 16, padding: 28, zIndex: 60,
         boxShadow: '0 24px 64px rgba(0,0,0,0.18)', animation: 'scaleIn 0.15s ease',
@@ -90,7 +90,7 @@ function AddJobForm() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
           <div>
             <label htmlFor="add-job-company" style={labelStyle}>Company *</label>
-            <input id="add-job-company" maxLength={500} style={inputStyle} placeholder="e.g. Google" value={newJob.company} onChange={set('company')} />
+            <input id="add-job-company" autoFocus maxLength={500} style={inputStyle} placeholder="e.g. Google" value={newJob.company} onChange={set('company')} />
           </div>
           <div>
             <label htmlFor="add-job-role" style={labelStyle}>Job Title *</label>
@@ -120,16 +120,16 @@ function AddJobForm() {
         </div>
 
         <div style={{ marginBottom: 22 }}>
-          <label style={labelStyle}>Posting description (preserved with this job)</label>
-          <textarea aria-label="Job posting description" maxLength={60000} style={{ ...inputStyle, minHeight: 120, resize: 'vertical' }} value={newJob.description} onChange={set('description')} placeholder="Paste the posting now so you can keep it after the source closes." />
+          <label htmlFor="add-job-description" style={labelStyle}>Posting description (preserved with this job)</label>
+          <textarea id="add-job-description" maxLength={60000} style={{ ...inputStyle, minHeight: 120, resize: 'vertical' }} value={newJob.description} onChange={set('description')} placeholder="Paste the posting now so you can keep it after the source closes." />
         </div>
         {duplicates.length > 0 && <div role="alert" style={{ marginBottom: 18, padding: 14, borderRadius: 9, background: '#fffbeb', color: '#92400e', fontSize: 13 }}>
           A similar application already exists. {duplicates.map(app => <button key={app.id} onClick={() => { close(); void dispatch({ type: 'OPEN_DETAIL', id: app.id }); }}>{app.company} — {app.role}</button>)}
           <label style={{ display: 'block', marginTop: 10 }}><input type="checkbox" checked={duplicateConfirmed === duplicateKey} onChange={e => setDuplicateConfirmed(e.target.checked ? duplicateKey : '')} /> This is a separate opportunity; create it anyway.</label>
         </div>}
         <div style={{ marginBottom: 22 }}>
-          <label style={labelStyle}>Notes</label>
-          <textarea style={{ ...inputStyle, minHeight: 90, resize: 'vertical', lineHeight: 1.6 }} placeholder="Any notes about this role..." value={newJob.notes} onChange={set('notes')} />
+          <label htmlFor="add-job-notes" style={labelStyle}>Notes</label>
+          <textarea id="add-job-notes" style={{ ...inputStyle, minHeight: 90, resize: 'vertical', lineHeight: 1.6 }} placeholder="Any notes about this role..." value={newJob.notes} onChange={set('notes')} />
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
