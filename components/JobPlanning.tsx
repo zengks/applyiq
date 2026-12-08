@@ -244,7 +244,7 @@ export default function JobPlanning({
       if (!saved)
         setNotice(
           (previous) =>
-            previous || 'This change is queued. Keep this page open and use Retry save above.',
+            previous || 'Not saved yet. See the message at the top of the page.',
         );
     } finally {
       setBusy(false);

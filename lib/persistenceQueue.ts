@@ -4,13 +4,21 @@ export interface SyncStatus {
   error: string;
 }
 
-const MATERIAL_LIMIT_MESSAGE = 'This workspace has reached its 200 saved-version limit';
+const STALE_MESSAGE = 'This change could not be saved because the item changed or was removed elsewhere. Reload saved data to see the latest version.';
 
-/** Database limit errors are final: retrying them can never succeed. */
-function limitMessage(error: unknown): string | null {
-  if (!error || typeof error !== 'object' || !('code' in error) || error.code !== 'P0001' || !('message' in error)) return null;
-  const message = String(error.message);
-  return message === MATERIAL_LIMIT_MESSAGE || message.startsWith('Plan limit:') ? message : null;
+/**
+ * Errors the database will return again on every retry. They are reported and dropped
+ * so one refused write never blocks the writes queued after it. Network and server
+ * failures stay retryable.
+ */
+function finalMessage(error: unknown): string | null {
+  if (!error || typeof error !== 'object' || !('code' in error) || typeof error.code !== 'string') return null;
+  const { code } = error;
+  // P0001: a raise_exception from our own functions (plan limits, revision conflicts).
+  if (code === 'P0001' && 'message' in error) return String(error.message);
+  // PGRST116: an update matched no row. 22/23: invalid data or a broken reference. 42501: refused by RLS.
+  if (code === 'PGRST116' || code === '42501' || code.startsWith('22') || code.startsWith('23')) return STALE_MESSAGE;
+  return null;
 }
 
 /** Keep writes ordered and retain retryable failures until the user retries them. */
@@ -67,11 +75,12 @@ export class PersistenceQueue {
           this.jobs.shift();
           job.resolve?.(true);
         } catch (error) {
-          const limit = limitMessage(error);
-          if (limit) {
+          const final = finalMessage(error);
+          if (final) {
+            console.error('Database refused save:', error);
             this.jobs.shift();
             job.resolve?.(false);
-            job.onRejected?.(limit);
+            job.onRejected?.(final);
             this.publish();
             continue;
           }

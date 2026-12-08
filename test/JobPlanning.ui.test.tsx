@@ -126,7 +126,7 @@ describe('job planning forms', () => {
     native('Contact name', 'Unsaved');
     expect(ref.current?.isDirty()).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Save contact' }));
-    await screen.findByText('This change is queued. Keep this page open and use Retry save above.');
+    await screen.findByText('Not saved yet. See the message at the top of the page.');
     expect(screen.getByLabelText('Contact name')).toHaveValue('Unsaved');
   });
 });

@@ -162,7 +162,7 @@ function AgendaCard({
     setNotice(
       saved
         ? 'Date saved.'
-        : 'Date change is queued. Keep this page open and use Retry save above.',
+        : 'Not saved yet. See the message at the top of the page.',
     );
     if (saved) setEditing(false);
   }
@@ -186,7 +186,7 @@ function AgendaCard({
         );
       });
       if (!saved) {
-        onInterviewNotice('Change is queued. Keep this page open and use Retry save above.');
+        onInterviewNotice('Not saved yet. See the message at the top of the page.');
       }
     } finally {
       setBusy(false);
@@ -200,7 +200,7 @@ function AgendaCard({
       done: !item.application.nextActionDone,
     });
     setNotice(
-      saved ? 'Action saved.' : 'Change is queued. Keep this page open and use Retry save above.',
+      saved ? 'Action saved.' : 'Not saved yet. See the message at the top of the page.',
     );
     setBusy(false);
   }

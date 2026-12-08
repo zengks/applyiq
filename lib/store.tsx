@@ -550,7 +550,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (error) throw error;
       if (data.user?.id !== owner) throw new Error('Account changed. Reload before saving.');
       await run(supabase);
-    }, onRejected);
+    }, onRejected ?? setSaveNotice);
   }, [supabase, saveQueue]);
 
   // Ask the server whether saved postings are still live. With no ids, checks

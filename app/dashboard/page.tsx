@@ -55,6 +55,7 @@ function AppShell() {
         </div>}
         {saveNotice && <div role="alert" style={{ padding: '12px 24px', background: '#fffbeb', color: '#92400e', zIndex: 110 }}>
           {saveNotice}
+          {syncStatus.pending === 0 && <button onClick={() => window.location.reload()} style={{ marginLeft: 12 }}>Reload saved data</button>}
           <button onClick={dismissSaveNotice} style={{ marginLeft: 12 }}>Dismiss</button>
         </div>}
         <TrialBanner />

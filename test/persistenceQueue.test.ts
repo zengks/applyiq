@@ -69,4 +69,32 @@ describe('save recovery', () => {
     expect(await queue.enqueue(() => Promise.reject({ message: 'Plan limit: spoofed' }))).toBe(false);
     expect(queue.pending).toBe(1);
   });
+
+  it.each([
+    ['a row removed elsewhere', { code: 'PGRST116', message: 'Cannot coerce the result to a single JSON object' }, /changed or was removed elsewhere/],
+    ['a broken reference', { code: '23503', message: 'insert or update violates foreign key constraint' }, /changed or was removed elsewhere/],
+    ['a revision conflict', { code: 'P0001', message: 'Record changed elsewhere. Reload saved data and review your edits.' }, /^Record changed elsewhere/],
+  ])('drops %s and keeps saving later writes', async (_label, error, expected) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const queue = new PersistenceQueue(vi.fn());
+    const refused = vi.fn().mockRejectedValue(error);
+    const onRejected = vi.fn();
+    const later = vi.fn().mockResolvedValue(undefined);
+    expect(await Promise.all([queue.enqueue(refused, onRejected), queue.enqueue(later)])).toEqual([false, true]);
+    expect(onRejected).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(expected));
+    expect(refused).toHaveBeenCalledTimes(1);
+    expect(queue.pending).toBe(0);
+  });
+
+  it.each([
+    ['a network failure', new TypeError('Failed to fetch')],
+    ['a statement timeout', { code: '57014', message: 'canceling statement due to statement timeout' }],
+  ])('keeps %s for retry', async (_label, error) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const queue = new PersistenceQueue(vi.fn());
+    const onRejected = vi.fn();
+    expect(await queue.enqueue(() => Promise.reject(error), onRejected)).toBe(false);
+    expect(onRejected).not.toHaveBeenCalled();
+    expect(queue.pending).toBe(1);
+  });
 });
