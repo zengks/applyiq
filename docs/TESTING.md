@@ -91,4 +91,6 @@ Hosted Auth email needs a verified sending domain before public signups. Configu
 - Measure dashboard load, interaction latency, bundle requests, and AI cost with representative data before claiming performance improvements.
 - With a disposable account holding a job, saved versions, a submission, an interview, a contact and an uploaded résumé: download the export from Profile and confirm every section is present; then delete the account and confirm its rows, storage folder and auth user are gone and its old session cookie is rejected.
 - Confirm the AI notice on registration, AI Analysis and the job workspace still matches what `/api/analyze` sends.
+- On the production domain, `/robots.txt` must allow indexing; preview and local builds return `Disallow: /`.
+- Walk through sign-in, résumé upload and preview, AI analysis and export with the console open: the Content-Security-Policy in `next.config.ts` must report no violations. A new third-party script or API origin has to be added there.
 - Billing launch checks are listed in [BILLING.md](BILLING.md).
