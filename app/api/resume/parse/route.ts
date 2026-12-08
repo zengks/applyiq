@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+// Must load before pdf-parse: installs the DOMMatrix/Path2D/ImageData globals pdf.js needs on the server.
+import { CanvasFactory } from 'pdf-parse/worker';
 import { PDFParse } from 'pdf-parse';
 import mammoth from 'mammoth';
 import { createClient } from '@/lib/supabase/server';
@@ -29,7 +31,7 @@ export async function POST(req: Request) {
   let text = '';
   try {
     if (lower.endsWith('.pdf')) {
-      const parser = new PDFParse({ data: bytes });
+      const parser = new PDFParse({ data: bytes, CanvasFactory });
       try {
         const result = await parser.getText();
         text = result.text ?? '';
