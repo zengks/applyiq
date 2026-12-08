@@ -22,6 +22,7 @@ function fakeSub(over: Record<string, unknown> = {}): Stripe.Subscription {
     status: 'trialing',
     trial_end: 1700000000,
     cancel_at_period_end: false,
+    cancel_at: null,
     items: { data: [{ price: { id: 'price_monthly' }, current_period_end: 1700600000 }] },
     metadata: {},
     ...over,
@@ -50,6 +51,11 @@ describe('mapStripeSubscription', () => {
   it('nulls trial_ends_at when there is no trial', () => {
     const row = mapStripeSubscription(fakeSub({ trial_end: null }));
     expect(row.trial_ends_at).toBeNull();
+  });
+
+  it('treats a scheduled cancel_at as cancelling, as the customer portal sets it', () => {
+    expect(mapStripeSubscription(fakeSub({ cancel_at: 1700600000 })).cancel_at_period_end).toBe(true);
+    expect(mapStripeSubscription(fakeSub({ cancel_at_period_end: true })).cancel_at_period_end).toBe(true);
   });
 
   it('nulls price_id when there are no items', () => {
