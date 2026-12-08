@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useStore } from '@/lib/store';
+import { BILLING_ENABLED } from '@/lib/stripe/config';
 import { clearDraftsOnSignOut } from '@/lib/workspaceDraft';
 import AccountDataCard from '@/components/AccountDataCard';
 
@@ -84,7 +85,7 @@ export default function Profile() {
     ? (subscription?.cancelAtPeriodEnd ? 'Cancels at the end of the current period' : 'Pro features unlocked')
     : isTrialing
       ? `${trialDaysLeft} day${trialDaysLeft === 1 ? '' : 's'} left in your trial`
-      : 'Upgrade to unlock more AI analyses and more';
+      : BILLING_ENABLED ? 'Upgrade to unlock more AI analyses and more' : '';
   const planAccent = isPro ? '#059669' : isTrialing ? '#f59e0b' : '#ec4899';
   const planBg = isPro
     ? (darkMode ? 'rgba(16,185,129,0.1)' : '#ecfdf5')
@@ -178,11 +179,11 @@ export default function Profile() {
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: planAccent }}>{planLabel} plan</div>
-            <div style={{ fontSize: 12, color: t.s }}>{planSub}</div>
+            {planSub && <div style={{ fontSize: 12, color: t.s }}>{planSub}</div>}
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        {BILLING_ENABLED && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           {isPro || subscription?.priceId ? (
             <button
               onClick={openBillingPortal}
@@ -199,7 +200,7 @@ export default function Profile() {
               Upgrade to Pro →
             </button>
           )}
-        </div>
+        </div>}
         {billingError && <div style={{ fontSize: 12, color: '#ef4444', marginTop: 10 }}>{billingError}</div>}
       </div>
 

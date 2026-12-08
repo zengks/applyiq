@@ -1,6 +1,9 @@
 /** Length of the free trial before the first charge. */
 export const TRIAL_DAYS = 14;
 
+/** Upgrade prompts and checkout stay off unless this is explicitly 'true'. */
+export const BILLING_ENABLED = process.env.NEXT_PUBLIC_BILLING_ENABLED === 'true';
+
 export type Plan = 'monthly' | 'annual';
 
 /** Stripe Price IDs per plan (set in .env.local). */

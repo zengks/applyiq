@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe/server';
-import { priceIdForPlan, TRIAL_DAYS, SITE_URL, type Plan } from '@/lib/stripe/config';
+import { BILLING_ENABLED, priceIdForPlan, TRIAL_DAYS, SITE_URL, type Plan } from '@/lib/stripe/config';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { createHash } from 'node:crypto';
 import { readJsonBody } from '@/lib/server/requestBody';
 
 export async function POST(req: Request) {
+  if (!BILLING_ENABLED) return NextResponse.json({ error: 'Paid plans are not available yet.' }, { status: 503 });
   let plan: Plan;
   try { ({ plan } = await readJsonBody(req, 1024) as { plan: Plan }); }
   catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }); }
