@@ -142,6 +142,24 @@ describe('reducer', () => {
     expect(next.applications[0]).toMatchObject({ company: 'After', nextAction: 'Follow up' });
   });
 
+  it('DELETE_RESUME of the active résumé promotes the newest remaining one', () => {
+    const active = resume({ id: 'r1', isDefault: true, text: 'old' });
+    const start: State = { ...INITIAL, resumeText: 'old', resumes: [active, resume({ id: 'r2', text: 'newer' }), resume({ id: 'r3' })] };
+    const next = reducer(start, { type: 'DELETE_RESUME', resume: active });
+    expect(next.resumes.map(r => [r.id, r.isDefault])).toEqual([['r2', true], ['r3', false]]);
+    expect(next.resumeText).toBe('newer');
+  });
+
+  it('DELETE_RESUME keeps the default and profile text otherwise', () => {
+    const other = resume({ id: 'r2' });
+    const start: State = { ...INITIAL, resumeText: 'cv', resumes: [resume({ id: 'r1', isDefault: true }), other] };
+    expect(reducer(start, { type: 'DELETE_RESUME', resume: other }).resumes.map(r => r.id)).toEqual(['r1']);
+    const last = resume({ id: 'r1', isDefault: true });
+    const alone = reducer({ ...INITIAL, resumeText: 'cv', resumes: [last] }, { type: 'DELETE_RESUME', resume: last });
+    expect(alone.resumes).toEqual([]);
+    expect(alone.resumeText).toBe('cv');
+  });
+
   it('SET_DEFAULT_RESUME makes exactly one default', () => {
     const start: State = { ...INITIAL, resumes: [resume({ id: 'r1', isDefault: true }), resume({ id: 'r2' })] };
     const next = reducer(start, { type: 'SET_DEFAULT_RESUME', id: 'r2' });

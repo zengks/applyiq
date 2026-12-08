@@ -104,6 +104,10 @@ export default function ResumeVault() {
         {resumes.map(resume => (
           <ResumeCard key={resume.id} resume={resume} darkMode={darkMode}
             onSetDefault={() => dispatch({ type: 'SET_DEFAULT_RESUME', id: resume.id })}
+            onRemove={() => {
+              if (window.confirm(`Remove "${resume.name}" from your vault? This can't be undone. Job workspaces that saved a copy keep it.`))
+                void dispatch({ type: 'DELETE_RESUME', resume });
+            }}
           />
         ))}
       </div>
@@ -111,7 +115,7 @@ export default function ResumeVault() {
   );
 }
 
-function ResumeCard({ resume, darkMode, onSetDefault }: { resume: Resume; darkMode: boolean; onSetDefault: () => void }) {
+function ResumeCard({ resume, darkMode, onSetDefault, onRemove }: { resume: Resume; darkMode: boolean; onSetDefault: () => void; onRemove: () => void }) {
   const card = darkMode ? '#1c1b19' : '#ffffff';
   const inner = darkMode ? '#151413' : '#f9f7f5';
   const border = darkMode ? 'rgba(255,255,255,0.07)' : '#ede9e4';
@@ -209,6 +213,17 @@ function ResumeCard({ resume, darkMode, onSetDefault }: { resume: Resume; darkMo
         }}
       >
         {resume.isDefault ? '✓ Active Resume' : 'Set as Default'}
+      </button>
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={`Remove ${resume.name}`}
+        style={{
+          width: '100%', marginTop: 8, padding: '7px', fontSize: 12, fontWeight: 700, cursor: 'pointer',
+          background: 'none', color: '#dc2626', border: 'none', borderRadius: 9, fontFamily: 'inherit',
+        }}
+      >
+        Remove
       </button>
     </div>
   );

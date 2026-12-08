@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { persistAction, INITIAL, type State } from '@/lib/store';
+import { discardRejectedUpload, persistAction, INITIAL, type State } from '@/lib/store';
 import type { Application, Resume } from '@/lib/types';
 
 function makeSupabase() {
@@ -134,5 +134,80 @@ describe('persistAction', () => {
     m.result.error = { message: 'db down', code: 'PGRST000' };
     const state: State = { ...INITIAL, applications: [app()] };
     await expect(persistAction({ type: 'ADD_APP', app: app() }, state, m.client, UID)).rejects.toEqual(m.result.error);
+  });
+});
+
+describe('persistAction DELETE_RESUME', () => {
+  function client(materials: { data: unknown[] | null; error: { message: string } | null }) {
+    const calls: string[] = [];
+    const del = vi.fn(() => { const q = { eq: vi.fn(() => q), then: (ok: (v: unknown) => void) => ok({ error: null }) }; return q; });
+    const lookup = { select: vi.fn(() => lookup), eq: vi.fn(() => lookup), limit: vi.fn(() => Promise.resolve(materials)) };
+    const from = vi.fn((table: string) => { calls.push(table); return table === 'resumes' ? { delete: del } : lookup; });
+    const rpc = vi.fn().mockResolvedValue({ error: null });
+    const remove = vi.fn().mockResolvedValue({ error: null });
+    const c = { from, rpc, storage: { from: () => ({ remove }) } } as unknown as SupabaseClient;
+    return { c, calls, del, lookup, rpc, remove };
+  }
+  const removed = resume({ id: 'r1', isDefault: true, filePath: 'user-123/x.pdf' });
+  const after: State = { ...INITIAL, resumes: [resume({ id: 'r2', isDefault: true })] };
+
+  it('deletes the row, moves the default and removes an unreferenced file', async () => {
+    const m = client({ data: [], error: null });
+    await persistAction({ type: 'DELETE_RESUME', resume: removed }, after, m.c, UID);
+    expect(m.calls[0]).toBe('resumes');
+    expect(m.rpc).toHaveBeenCalledWith('set_default_resume', { resume_id: 'r2' });
+    expect(m.lookup.eq).toHaveBeenCalledWith('body->>filePath', 'user-123/x.pdf');
+    expect(m.remove).toHaveBeenCalledWith(['user-123/x.pdf']);
+  });
+
+  it('keeps the file while a job workspace version links to it', async () => {
+    const m = client({ data: [{ id: 'mat-1' }], error: null });
+    await persistAction({ type: 'DELETE_RESUME', resume: removed }, after, m.c, UID);
+    expect(m.remove).not.toHaveBeenCalled();
+  });
+
+  it('keeps the file when the reference check fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const m = client({ data: null, error: { message: 'timeout' } });
+    await persistAction({ type: 'DELETE_RESUME', resume: removed }, after, m.c, UID);
+    expect(m.remove).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it('leaves the default alone when a non-active résumé is removed', async () => {
+    const m = client({ data: [], error: null });
+    await persistAction({ type: 'DELETE_RESUME', resume: resume({ id: 'r3', isDefault: false, filePath: null }) }, after, m.c, UID);
+    expect(m.rpc).not.toHaveBeenCalled();
+    expect(m.calls).toEqual(['resumes']);
+  });
+});
+
+describe('discardRejectedUpload', () => {
+  const storageClient = (error: { message: string } | null = null) => {
+    const remove = vi.fn().mockResolvedValue({ data: [], error });
+    const from = vi.fn(() => ({ remove }));
+    return { client: { storage: { from } } as unknown as SupabaseClient, from, remove };
+  };
+
+  it('deletes the stored file of a refused résumé', async () => {
+    const s = storageClient();
+    await discardRejectedUpload({ type: 'ADD_RESUME', resume: resume() }, s.client);
+    expect(s.from).toHaveBeenCalledWith('resumes');
+    expect(s.remove).toHaveBeenCalledWith(['user-123/x.pdf']);
+  });
+
+  it('does nothing for a pasted résumé or another action', async () => {
+    const s = storageClient();
+    await discardRejectedUpload({ type: 'ADD_RESUME', resume: resume({ filePath: null }) }, s.client);
+    await discardRejectedUpload({ type: 'DELETE_APP', id: 'a1' }, s.client);
+    expect(s.remove).not.toHaveBeenCalled();
+  });
+
+  it('logs when the file cannot be removed', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await discardRejectedUpload({ type: 'ADD_RESUME', resume: resume() }, storageClient({ message: 'denied' }).client);
+    expect(error).toHaveBeenCalledWith('[resume] Could not remove the stored file:', 'denied');
+    error.mockRestore();
   });
 });
