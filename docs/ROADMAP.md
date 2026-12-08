@@ -84,7 +84,7 @@ Completion criteria:
 
 Record application, interview, offer, and rejection events prospectively. Use those dates for response times and conversion charts. Today's status breakdown must not be presented as historical conversion data.
 
-Add data export, account/data deletion controls, and a clear explanation of which résumé content goes to the AI provider. Review the Free allowance after observing use: established products offer substantial free tracking, so charging for higher-value preparation may be more attractive than restricting the basic tracker.
+Data export, account deletion (password re-check, files removed before the auth user) and an AI-provider notice are in place; verify them on a disposable hosted account before launch. Review the Free allowance after observing use: established products offer substantial free tracking, so charging for higher-value preparation may be more attractive than restricting the basic tracker.
 
 ## Performance and cost work
 

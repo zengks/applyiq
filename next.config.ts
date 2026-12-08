@@ -17,6 +17,9 @@ function gitSha(): string {
 }
 
 const nextConfig: NextConfig = {
+  // Bundling pdf.js pins its @napi-rs/canvas lookup to the build machine's path, so the
+  // native module is missing at runtime on Vercel and DOMMatrix is undefined.
+  serverExternalPackages: ["pdf-parse", "@napi-rs/canvas"],
   env: {
     NEXT_PUBLIC_APP_VERSION: pkg.version as string,
     NEXT_PUBLIC_GIT_SHA: gitSha(),

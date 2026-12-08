@@ -1,6 +1,9 @@
 import { AIResult } from './types';
 import { z } from 'zod';
 
+/** Shown wherever résumé text can leave the app. Keep in step with what /api/analyze sends. */
+export const AI_DATA_NOTICE = 'Running an analysis sends the job posting (or its link, which the AI opens) and the selected résumé text to Anthropic, our AI provider. Uploaded files and the rest of your account are not sent.';
+
 export const analysisSchema = z.object({
   matchScore: z.number().min(0).max(100).transform(Math.round),
   role: z.string().max(500), company: z.string().max(500),

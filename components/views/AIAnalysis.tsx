@@ -1,6 +1,7 @@
 'use client';
 
 import { useStore } from '@/lib/store';
+import { AI_DATA_NOTICE } from '@/lib/ai';
 import { ActiveTab } from '@/lib/types';
 import SaveAnalysisToWorkspace from '@/components/SaveAnalysisToWorkspace';
 
@@ -108,6 +109,7 @@ export default function AIAnalysis() {
               <span key={tag} style={{ fontSize: 11, fontWeight: 600, padding: '4px 12px', borderRadius: 20, background: t.inner, color: t.m }}>{tag}</span>
             ))}
           </div>
+          <p style={{ fontSize: 12, color: t.m, margin: '14px 0 0', lineHeight: 1.5 }}>{AI_DATA_NOTICE}</p>
         </div>
       )}
 

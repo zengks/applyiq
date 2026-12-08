@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Application, AppStatus, JobMaterial, JobWorkspaceData } from '@/lib/types';
 import { useStore } from '@/lib/store';
+import { AI_DATA_NOTICE } from '@/lib/ai';
 import {
   analysisSaveParams,
   checked,
@@ -970,6 +971,7 @@ export default function JobWorkspace({
                       Every analysis keeps its posting text and résumé reference. AI suggestions are
                       advisory.
                     </p>
+                    <p className="jw-muted">{AI_DATA_NOTICE}</p>
                     <button
                       className="jw-primary"
                       disabled={

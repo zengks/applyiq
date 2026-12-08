@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useStore } from '@/lib/store';
 import { clearDraftsOnSignOut } from '@/lib/workspaceDraft';
+import AccountDataCard from '@/components/AccountDataCard';
 
 export default function Profile() {
   const {
@@ -191,6 +192,8 @@ export default function Profile() {
         </div>
         {billingError && <div style={{ fontSize: 12, color: '#ef4444', marginTop: 10 }}>{billingError}</div>}
       </div>
+
+      <AccountDataCard accountId={accountId} colors={t} cardStyle={cardStyle} inputStyle={inputStyle} />
 
       {/* Sign out — native POST so the session cookie is cleared server-side */}
       <div style={cardStyle}>
