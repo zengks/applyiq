@@ -93,4 +93,5 @@ Hosted Auth email needs a verified sending domain before public signups. Configu
 - Confirm the AI notice on registration, AI Analysis and the job workspace still matches what `/api/analyze` sends.
 - On the production domain, `/robots.txt` must allow indexing; preview and local builds return `Disallow: /`.
 - Walk through sign-in, résumé upload and preview, AI analysis and export with the console open: the Content-Security-Policy in `next.config.ts` must report no violations. A new third-party script or API origin has to be added there.
+- The production setup order (domain, email, environment, legal pages) is in [LAUNCH.md](LAUNCH.md).
 - Billing launch checks are listed in [BILLING.md](BILLING.md).

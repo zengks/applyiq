@@ -50,6 +50,13 @@ describe('updateSession (auth middleware)', () => {
     expect(res.headers.get('location')).toBeNull();
   });
 
+  it('lets signed-out visitors read the privacy policy and terms', async () => {
+    signedOut();
+    for (const path of ['/privacy', '/terms']) {
+      expect((await updateSession(reqFor(path))).headers.get('location')).toBeNull();
+    }
+  });
+
   it('lets signed-out users reach the landing page', async () => {
     signedOut();
     const res = await updateSession(reqFor('/'));

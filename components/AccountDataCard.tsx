@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { clearDraftsOnSignOut } from '@/lib/workspaceDraft';
 
@@ -49,6 +50,7 @@ export default function AccountDataCard({ accountId, colors, cardStyle, inputSty
       <h2 style={{ fontSize: 15, fontWeight: 700, color: colors.p, margin: '0 0 6px' }}>Your data</h2>
       <p style={{ fontSize: 13, color: colors.s, margin: '0 0 16px' }}>
         Download a JSON copy of your jobs, résumés, saved versions, contacts, interviews and usage, or delete your account and everything in it.
+        {' '}<Link href="/privacy" style={{ color: '#ec4899' }}>Privacy policy</Link>
       </p>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <a href="/api/account/export" download style={{ ...button, border: `1px solid ${colors.s}`, color: colors.p, textDecoration: 'none' }}>
