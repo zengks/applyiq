@@ -52,7 +52,12 @@ export async function POST(req: Request) {
   }
 
   if (text.length > 60000) return NextResponse.json({ error: 'Resume text is too long (max 60,000 characters).' }, { status: 413 });
-  if (form.get('store') === 'false') return NextResponse.json({ text: text.trim(), name: file.name });
+  text = text.trim();
+  // A scanned or image-only PDF parses to nothing; saving it would leave AI analysis with no résumé.
+  if (!text) {
+    return NextResponse.json({ error: 'No text found in that file. If it is a scanned PDF, upload a text-based version or paste the text instead.' }, { status: 422 });
+  }
+  if (form.get('store') === 'false') return NextResponse.json({ text, name: file.name });
 
   // Store the original file under the user's folder so RLS scopes access to them.
   const name = file.name.replace(/[/\\\x00-\x1f\x7f]/g, '_').slice(-180);
@@ -66,5 +71,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Could not store the file.' }, { status: 500 });
   }
 
-  return NextResponse.json({ text: text.trim(), filePath: path, name: file.name });
+  return NextResponse.json({ text, filePath: path, name: file.name });
 }

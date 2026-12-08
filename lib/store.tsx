@@ -187,7 +187,8 @@ export function reducer(state: State, action: Action): State {
     case 'SET_JOB_DESC': return { ...state, jobDescription: action.value };
     case 'AI_START': return { ...state, aiLoading: true, aiError: false, aiErrorMsg: '', analysisShown: false };
     case 'AI_SUCCESS': return { ...state, aiLoading: false, analysisShown: true, aiResult: action.result, analysisInput: action.input ?? null, activeTab: 'keywords' };
-    case 'AI_ERROR': return { ...state, aiLoading: false, aiError: true, aiErrorMsg: action.message ?? '' };
+    // A failed re-run brings back the previous result rather than leaving only the error.
+    case 'AI_ERROR': return { ...state, aiLoading: false, aiError: true, aiErrorMsg: action.message ?? '', analysisShown: state.aiResult !== null };
     case 'AI_RESET': return { ...state, aiLoading: false, aiError: false, aiErrorMsg: '', analysisShown: false, aiResult: null, analysisInput: null, jobDescription: '', jobUrl: '' };
     case 'SET_TAB': return { ...state, activeTab: action.tab };
     case 'SET_COVER_COPIED': return { ...state, coverCopied: action.value };

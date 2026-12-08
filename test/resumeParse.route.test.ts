@@ -33,4 +33,11 @@ describe('POST /api/resume/parse', () => {
     expect(path).toMatch(/^user-1\/.+-cv\.pdf$/);
     expect(Buffer.from(stored as Uint8Array).equals(PDF)).toBe(true);
   });
+
+  it('rejects a file with no extractable text without storing it', async () => {
+    const response = await POST(request(new File(['  \n\t '], 'scan.txt', { type: 'text/plain' })));
+    expect(response.status).toBe(422);
+    expect((await response.json()).error).toMatch(/No text found/);
+    expect(m.upload).not.toHaveBeenCalled();
+  });
 });
