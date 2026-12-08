@@ -85,6 +85,7 @@ Hosted Auth email needs a verified sending domain before public signups. Configu
 - Set the production Supabase Site URL to the canonical HTTPS domain and allowlist its `/auth/callback` endpoint. Keep preview origins separately allowlisted.
 - Verify signup and recovery email delivery from the production sender.
 - Preserve the 12-character password minimum and [leaked-password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection) in hosted Auth.
+- Keep Supabase Auth "Secure password change" on (sign-in within 24 hours, otherwise reauthentication). Without it, any open session can set a new password through the Auth API, whatever the app's pages allow. Retest password recovery from a real email link after any Auth change.
 - Review previously seeded remote test accounts for reused credentials.
 - Test mobile navigation, dialogs, keyboard scrolling, uploads, retry notices, and slow/offline saves on a physical phone.
 - Measure dashboard load, interaction latency, bundle requests, and AI cost with representative data before claiming performance improvements.

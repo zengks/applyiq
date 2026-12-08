@@ -47,7 +47,7 @@ export interface PostingCheckResult {
 export interface AnalysisCost {
   model: string;
   costUsd: number;
-  monthSpendUsd: number;
+  monthSpendUsd: number | null;
   softLimitAlert: boolean;
 }
 

@@ -10,24 +10,11 @@ export const PRICING: Record<string, { input: number; output: number }> = {
   'claude-sonnet-4-6': { input: 3.0, output: 15.0 },
   'claude-opus-4-8': { input: 5.0, output: 25.0 },
 };
-const DEFAULT_MODEL = 'claude-sonnet-4-6';
 const CACHE_WRITE_MULT = 1.25; // 5-minute cache write = 1.25× input
 const CACHE_READ_MULT = 0.1; //  cache read = 0.10× input
 
-/** Which model each feature runs on (mirror the app's routing). */
-export const FEATURE_MODELS: Record<string, string> = {
-  ai_analysis: 'claude-sonnet-4-6',
-  job_match_score: 'claude-haiku-4-5',
-  resume_tailor: 'claude-sonnet-4-6',
-  interview_prep: 'claude-sonnet-4-6',
-  salary_insights: 'claude-sonnet-4-6',
-  complex_analysis: 'claude-opus-4-8',
-};
-/** Typical output sizes for pre-flight estimates (tune from real data). */
-const EST_OUTPUT_TOKENS: Record<string, number> = {
-  ai_analysis: 1200, job_match_score: 350, resume_tailor: 1200,
-  interview_prep: 900, salary_insights: 500, complex_analysis: 1500,
-};
+/** Unknown models are priced at the most expensive known rate so budgets never under-count. */
+const FALLBACK_PRICE = Object.values(PRICING).reduce((a, b) => (b.output > a.output ? b : a));
 
 // Limits / alert thresholds
 const MONTHLY_SOFT_USD = 45;
@@ -50,7 +37,8 @@ export interface CostInfo {
   cacheWriteTokens: number;
   cacheReadTokens: number;
   costUsd: number;
-  monthSpendUsd: number;
+  /** Null when the month total could not be read; the call itself was still recorded. */
+  monthSpendUsd: number | null;
   softLimitAlert: boolean;
 }
 
@@ -62,33 +50,11 @@ function yearStart(d = new Date()) { const x = new Date(d); x.setUTCMonth(0, 1);
 const round6 = (n: number) => Math.round(n * 1e6) / 1e6;
 
 function costFor(model: string, inp: number, out: number, cw = 0, cr = 0): number {
-  const p = PRICING[model] ?? PRICING[DEFAULT_MODEL];
+  const p = PRICING[model] ?? FALLBACK_PRICE;
+  if (!PRICING[model]) console.error(`[cost] No price for model "${model}"; recorded at the highest known rate. Add it to PRICING.`);
   const total =
     inp * p.input + out * p.output + cw * p.input * CACHE_WRITE_MULT + cr * p.input * CACHE_READ_MULT;
   return round6(total / 1e6);
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 3. Pre-flight estimate — "this analysis will cost ~$0.05"
-// ─────────────────────────────────────────────────────────────────────────────
-export function costEstimate(feature: string, inputTokens: number, outputTokens?: number) {
-  const model = FEATURE_MODELS[feature] ?? DEFAULT_MODEL;
-  const out = outputTokens ?? EST_OUTPUT_TOKENS[feature] ?? 600;
-  const est = costFor(model, inputTokens, out);
-  const suggested =
-    model !== 'claude-haiku-4-5' && (feature === 'job_match_score' || feature === 'salary_insights')
-      ? 'claude-haiku-4-5'
-      : model;
-  const sug = costFor(suggested, inputTokens, out);
-  return {
-    feature,
-    model,
-    estimatedCostUsd: est,
-    tokenBreakdown: { inputTokens, estimatedOutputTokens: out },
-    suggestedModel: suggested,
-    suggestedModelCostUsd: sug,
-    potentialSavingsUsd: round6(est - sug),
-  };
 }
 
 /** Atomically reserve an attempt before spending tokens. Database outages block spending. */
@@ -115,7 +81,7 @@ export async function logUsage(
   const out = u?.output_tokens ?? 0;
   const cw = u?.cache_creation_input_tokens ?? 0;
   const cr = u?.cache_read_input_tokens ?? 0;
-  const model = message.model ?? FEATURE_MODELS[feature] ?? DEFAULT_MODEL;
+  const model = message.model;
   const costUsd = costFor(model, inp, out, cw, cr);
 
   const admin = createAdminClient();
@@ -127,29 +93,34 @@ export async function logUsage(
 
   if (insertError) throw insertError;
 
-  const { data: monthRows, error: monthError } = await admin
-    .from('api_usage').select('cost_usd').eq('user_id', userId).gte('created_at', monthStart());
-  if (monthError) throw monthError;
-  const monthSpend = (monthRows ?? []).reduce((s, r) => s + Number(r.cost_usd), 0);
+  // The call is recorded; the totals below only drive alerts, so a failed read must not fail the request.
+  let monthSpend: number | null = null;
+  try {
+    const { data: monthRows, error: monthError } = await admin
+      .from('api_usage').select('cost_usd').eq('user_id', userId).gte('created_at', monthStart());
+    if (monthError) throw monthError;
+    monthSpend = (monthRows ?? []).reduce((s, r) => s + Number(r.cost_usd), 0);
 
-  const { data: dayRows, error: dayError } = await admin
-    .from('api_usage').select('cost_usd').gte('created_at', dayStart());
-  if (dayError) throw dayError;
-  const daySpend = (dayRows ?? []).reduce((s, r) => s + Number(r.cost_usd), 0);
+    const { data: dayRows, error: dayError } = await admin
+      .from('api_usage').select('cost_usd').gte('created_at', dayStart());
+    if (dayError) throw dayError;
+    const daySpend = (dayRows ?? []).reduce((s, r) => s + Number(r.cost_usd), 0);
+    if (daySpend > DAILY_SPEND_ERR_USD)
+      console.error(`[cost] ALERT: daily spend $${daySpend.toFixed(2)} exceeds $${DAILY_SPEND_ERR_USD}`);
+  } catch (error) {
+    console.error('[cost] Spend totals unavailable; alerts skipped for this call:', error);
+  }
 
-  // Alerts (standard server logging)
   if (costUsd > SINGLE_CALL_WARN_USD)
     console.warn(`[cost] ALERT: single ${feature} call for ${userId} cost $${costUsd.toFixed(4)}`);
-  if (daySpend > DAILY_SPEND_ERR_USD)
-    console.error(`[cost] ALERT: daily spend $${daySpend.toFixed(2)} exceeds $${DAILY_SPEND_ERR_USD}`);
-  const softLimitAlert = monthSpend >= MONTHLY_SOFT_USD;
+  const softLimitAlert = monthSpend !== null && monthSpend >= MONTHLY_SOFT_USD;
   if (softLimitAlert)
-    console.warn(`[cost] user ${userId} at $${monthSpend.toFixed(2)}/month (soft limit $${MONTHLY_SOFT_USD})`);
+    console.warn(`[cost] user ${userId} at $${monthSpend!.toFixed(2)}/month (soft limit $${MONTHLY_SOFT_USD})`);
 
   return {
     feature, model, inputTokens: inp, outputTokens: out,
     cacheWriteTokens: cw, cacheReadTokens: cr, costUsd,
-    monthSpendUsd: Math.round(monthSpend * 1e4) / 1e4, softLimitAlert,
+    monthSpendUsd: monthSpend === null ? null : Math.round(monthSpend * 1e4) / 1e4, softLimitAlert,
   };
 }
 
