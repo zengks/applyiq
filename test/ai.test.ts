@@ -8,6 +8,9 @@ const sample = {
 };
 
 describe('parseAIResponse', () => {
+  it('normalizes advisory scores for the integer application column', () => {
+    expect(parseAIResponse(JSON.stringify({ ...sample, matchScore: 84.6 })).matchScore).toBe(85);
+  });
   it('parses clean JSON', () => {
     expect(parseAIResponse(JSON.stringify(sample))).toEqual(sample);
   });
@@ -90,7 +93,10 @@ function req(body: unknown) {
     body: JSON.stringify(body),
   });
 }
-const ok = () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(sample) }] });
+const ok = () => ({ stop_reason: 'end_turn', content: [
+  { type: 'web_fetch_tool_result', content: { type: 'web_fetch_result', url: 'https://jobs.example.com/1', content: { source: { type: 'text', data: 'Original job posting content' } } } },
+  { type: 'text', text: JSON.stringify(sample) },
+] });
 
 describe('POST /api/analyze', () => {
   beforeEach(() => {
@@ -104,6 +110,21 @@ describe('POST /api/analyze', () => {
     const res = await POST(req({ jobDescription: 'pasted text' }) as never);
     expect(res.status).toBe(400);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it('analyzes saved text without a URL or network fetch tool', async () => {
+    create.mockResolvedValue({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(sample) }] });
+    const res = await POST(req({ jobUrl: '', jobDescription: 'Preserved closed posting', resumeText: 'Candidate experience' }) as never);
+    expect(res.status).toBe(200);
+    expect((await res.json()).jobPostingText).toBe('Preserved closed posting');
+    expect(create.mock.calls[0][0].tools).toBeUndefined();
+  });
+
+  it('returns a text snapshot of the fetched posting for the workspace', async () => {
+    create.mockResolvedValue(ok());
+    const res = await POST(req({ jobUrl: 'https://jobs.example.com/1' }) as never);
+    expect(res.status).toBe(200);
+    expect((await res.json()).jobPostingText).toBe('Original job posting content');
   });
 
   it('returns 400 when jobUrl is not http(s)', async () => {
@@ -127,12 +148,12 @@ describe('POST /api/analyze', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it('fails open if the rate-limit check errors (e.g. table missing)', async () => {
+  it('blocks spending if the usage database is unavailable', async () => {
     enforceRateLimits.mockRejectedValue(new Error('relation "api_usage" does not exist'));
     create.mockResolvedValue(ok());
     const res = await POST(req({ jobUrl: 'https://jobs.example.com/1' }) as never);
-    expect(res.status).toBe(200);
-    expect(create).toHaveBeenCalled();
+    expect(res.status).toBe(503);
+    expect(create).not.toHaveBeenCalled();
   });
 
   it('returns the analysis + cost, and uses web_fetch on Sonnet', async () => {
@@ -165,12 +186,12 @@ describe('POST /api/analyze', () => {
     ],
   };
 
-  it('returns 422 (and does not charge) when the fetch failed with no pasted fallback', async () => {
+  it('returns 422 but records consumed tokens when the fetch failed', async () => {
     create.mockResolvedValue(failedFetch);
     const res = await POST(req({ jobUrl: 'https://blocked.example.com/1' }) as never);
     expect(res.status).toBe(422);
     expect((await res.json()).error).toMatch(/block automated access/);
-    expect(logUsage).not.toHaveBeenCalled();
+    expect(logUsage).toHaveBeenCalledTimes(1);
   });
 
   it('still analyzes when the fetch failed but a description was pasted', async () => {
@@ -188,7 +209,7 @@ describe('POST /api/analyze', () => {
 
   it('returns 500 when the response cannot be parsed', async () => {
     create.mockResolvedValue({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'totally not json' }] });
-    const res = await POST(req({ jobUrl: 'https://jobs.example.com/1' }) as never);
+    const res = await POST(req({ jobUrl: 'https://jobs.example.com/1', jobDescription: 'A real pasted posting' }) as never);
     expect(res.status).toBe(500);
   });
 });

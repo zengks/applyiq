@@ -1,141 +1,91 @@
-# ApplyIQ — Unit Test Plan
+# ApplyIQ testing and verification
 
-A complete inventory of the unit tests this project needs.
+Billing is on hold; see [BILLING.md](BILLING.md). Mocked Stripe calls and test-mode price lookups do not establish a working payment flow.
 
-## Status
-**Implemented (70 tests passing):** Vitest is set up (`npm test` / `npm run test:run`). Done so far:
-sections **1** (utils), **2** (reducer), **3** (deriveStoreValues), **4** (persistAction),
-**5** (parseAIResponse + analyze route — now URL-required + `web_fetch` + auth/401 + rate-limit/429 +
-fail-open + returned cost), **7** (priceIdForPlan + mapStripeSubscription),
-**11** (cost tracker — estimate / rate limits / logging / dashboard).
-Testability refactors applied: `reducer`/`INITIAL`/`State`/`Action`/`persistAction`/`deriveStoreValues`
-exported from `lib/store.tsx`; `parseAIResponse` → `lib/ai.ts`; `mapStripeSubscription` → `lib/stripe/sync.ts`.
-Section **8** (auth middleware) also covered (`test/middleware.test.ts`).
-**Still TODO:** section **6** (resume parsing — needs `extractText` extraction),
-**9** (components), **10** (provider integration).
+## Local checks
 
-## Setup (installed)
-- **Vitest** + **@testing-library/react** + **@testing-library/user-event** + **jsdom** + **@vitejs/plugin-react**.
-- Config: `vitest.config.ts` (jsdom env, `@/` alias), `vitest.setup.ts` (jest-dom matchers). Tests live in `test/`.
-- Mock the network with `vi.fn()` on `fetch` (or add **msw**) and stub the Supabase / Anthropic / Stripe SDKs.
-- Scripts: `npm test` (watch), `npm run test:run` (CI). Add `--coverage` for coverage.
+```sh
+npm ci
+npm run typecheck
+npm run lint
+npm run test:run
+npm audit --omit=dev
+npm run build -- --webpack
+```
 
-## Testability refactors needed first
-These are currently not exported / not isolated, so tests can't reach them:
-- [ ] Export `reducer`, `INITIAL`, and `persistAction` from `lib/store.tsx` (reducer is the highest-value unit under test).
-- [ ] Extract the analyze-route JSON extraction (fence-strip + brace fallback) into a pure `parseAIResponse(raw): AIResult` helper in `lib/ai.ts` so it can be tested without a network call.
-- [ ] Extract resume text extraction (`extractText(bytes, filename)`) from `app/api/resume/parse/route.ts` into `lib/resume.ts` (pure, no Supabase) for unit testing.
-- [ ] Extract subscription mapping (`mapStripeSubscription(sub)` → row) from the webhook into `lib/stripe/sync.ts`.
+Vitest configuration lives in `vitest.config.mts`. Tests cover state transitions, returned database errors, ordered save recovery, AI validation/accounting, URL classification and connection guards, Stripe checkout/webhook behavior, and DOCX preview sanitization. Paid external API calls are mocked.
 
----
+The GitHub Actions workflow uses placeholder credentials and does not access a real Supabase project or spend AI tokens.
 
-## 1. `lib/utils.ts` — pure functions (highest ROI, do first)
-- [ ] `getLogoColor` — deterministic: same company string → same color; different strings can differ; returns a value from `LOGO_COLORS`.
-- [ ] `getInitial` — first letter uppercased; empty string → safe fallback; non-letter/emoji first char.
-- [ ] `getMatchColors` — boundary thresholds (e.g. 0, 64/65, 79/80, 100) return the expected text/bg pair.
-- [ ] `daysUntil` — `null` → `null`; today → 0; future date → positive; past date → negative. Use a fixed clock (`vi.setSystemTime`).
-- [ ] `formatDeadline` — `null` → placeholder; today/tomorrow phrasing; far-future formatting.
-- [ ] `deadlineColor` — overdue vs urgent (≤3 days) vs normal vs null map to correct colors.
-- [ ] `todayString` — returns `YYYY-MM-DD` for a fixed clock.
-- [ ] `greetingPrefix` — morning/afternoon/evening branches via `vi.setSystemTime`.
-- [ ] `STATUS_LABELS` / `STATUS_COLORS` — every `AppStatus` key present and mapped.
+## Disposable backend verification
 
-## 2. `lib/store.tsx` — reducer (pure) — core business logic
-For each action, assert it returns the right next state and **does not mutate** the input:
-- [ ] `HYDRATE` — maps payload into state; `loading` → false; `showOnboarding === !onboarded`.
-- [ ] `ADD_APP` — prepends to `applications`.
-- [ ] `UPDATE_APP_STATUS` / `UPDATE_APP_NOTES` — updates only the matching id, leaves others untouched.
-- [ ] `DELETE_APP` — removes by id; closes drawer; clears `selectedAppId`.
-- [ ] `OPEN_DETAIL` / `CLOSE_DETAIL` — drawer + `selectedAppId` toggling.
-- [ ] `OPEN_ADD_JOB` resets `newJob`; `SET_NEW_JOB` updates one field.
-- [ ] `SET_ONBOARDING` / `CLOSE_ONBOARDING`.
-- [ ] `AI_START` / `AI_SUCCESS` / `AI_ERROR` (with & without `message`) / `AI_RESET` — flag transitions + `aiErrorMsg` set/cleared; `AI_SUCCESS` sets `activeTab='keywords'`.
-- [ ] `SAVE_AI_TO_BOARD` — no-op when `aiResult` null; otherwise prepends a new app built from `aiResult`, sets `activeView='applications'`, generates a UUID id (mock `crypto.randomUUID`).
-- [ ] `SET_DEFAULT_RESUME` — exactly one resume ends up `isDefault`.
-- [ ] `ADD_RESUME` — prepends.
-- [ ] `SET_DARK` / `SET_VIEW` / `SET_BILLING` / `SET_PROFILE` / `SET_TAB` / `SET_COVER_COPIED`.
-- [ ] `default` — unknown action returns same reference.
+After applying migrations, point `.env.local` at the intended test database and run:
 
-## 3. `lib/store.tsx` — derived values (extract into pure helpers, then test)
-Refactor the derivation block into `deriveStoreValues(state, now)` and test:
-- [ ] `isPro` true only when subscription status `active`.
-- [ ] `trialDaysLeft` from `trialEndsAt` with a fixed `now`; clamps at 0; null subscription → 0.
-- [ ] `showTrialBanner` only while trialing with days left.
-- [ ] `showExpiredBanner` when not loading, not pro, not trialing.
-- [ ] `urgentCount` counts deadlines within 0–3 days inclusive; ignores null/past/far deadlines.
-- [ ] `selectedApp` resolves by id; null when not found.
+```sh
+RUN_BACKEND_VERIFICATION=yes node --env-file=.env.local scripts/verify-backend.mjs
+```
 
-## 4. `lib/store.tsx` — `persistAction` (write-through)
-With a mocked Supabase client (assert `.from(table).insert/update/delete/upsert` calls + args):
-- [ ] `ADD_APP` / `SAVE_AI_TO_BOARD` → `applications.insert` with snake_cased row from `state.applications[0]`.
-- [ ] `UPDATE_APP_STATUS` / `UPDATE_APP_NOTES` → `update(...).eq('id', id)`.
-- [ ] `DELETE_APP` → `delete().eq('id', id)`.
-- [ ] `ADD_RESUME` → `resumes.insert` with mapped row (incl. `file_path`).
-- [ ] `SET_DEFAULT_RESUME` → unset-all then set-one (two updates, correct order).
-- [ ] `SET_PROFILE` → `profiles.upsert` with `full_name/job_title/resume_text`.
-- [ ] `SET_DARK` / `SET_BILLING` / `CLOSE_ONBOARDING` → profile updates.
-- [ ] UI-only actions (`OPEN_DETAIL`, `SET_TAB`, …) → no DB calls.
-- [ ] Swallows/logs errors without throwing.
+The script creates two uniquely named disposable accounts and synthetic records. It tests:
 
-## 5. AI route — `lib/ai.ts` (after extraction) + `app/api/analyze/route.ts`
-- [ ] `parseAIResponse` parses clean JSON.
-- [ ] strips ```json … ``` fences (regression: the model wraps output in fences).
-- [ ] brace-fallback extracts the first `{…}` block from chatty output.
-- [ ] throws on unparseable text.
-- [ ] route returns 400 when `jobDescription` empty/whitespace.
-- [ ] route returns 422 when `stop_reason === 'max_tokens'` (regression: 1024 truncation bug — now 4096).
-- [ ] route maps SDK errors → 500 with generic message (SDK mocked).
-- [ ] uses default resume text when `resumeText` blank.
+1. Signup profile creation after restricting trigger-function permissions.
+2. Free application limits and repeated saves using the same record ID.
+3. Cross-account read and write isolation.
+4. Pro résumé limits and an atomic, owned default-résumé change.
+5. Concurrent Free AI quota reservations and server-only reservation access.
+6. Checkout reservation reuse and denied client access to billing coordination.
+7. Private file ownership and the storage bucket upload-size limit.
+8. Immutable job résumé snapshots, including later vault edits and idempotent saves.
+9. Concurrent analysis retries that save one linked analysis/letter bundle.
+10. Atomic rollback when any part of a bundle fails.
+11. Cross-account and cross-application material references.
+12. Reopened posting text, next action, submission history, and actual status events.
+13. Application deletion cascading through disposable workspace records.
 
-## 6. Resume parsing — `lib/resume.ts` (after extraction) + route
-- [ ] `.pdf` → uses PDFParse, returns text (mock `pdf-parse`).
-- [ ] `.docx` → uses mammoth (mock).
-- [ ] `.txt` / `.md` → decodes bytes.
-- [ ] unsupported extension → 400.
-- [ ] route: unauthenticated → 401; oversize (>10 MB) → 413; storage upload failure → 500; success returns `{ text, filePath, name }` with path prefixed by user id.
+Its `finally` block removes the generated files and accounts. It never updates existing accounts or creates Stripe subscriptions. Resolve any failed cleanup before treating the run as complete.
 
-## 7. Stripe
-- [ ] `lib/stripe/config.ts` `priceIdForPlan('monthly'|'annual')` returns the right env id.
-- [ ] checkout route: invalid plan → 400; unauthenticated → 401; reuses existing `stripe_customer_id`; creates customer when missing; session params include `trial_period_days` and `payment_method_collection:'always'` (Stripe mocked).
-- [ ] webhook `mapStripeSubscription` → correct snake_case row incl. epoch→ISO conversion for `trial_end`/`current_period_end`, `price_id` from first item.
-- [ ] webhook: bad signature → 400; resolves `user_id` from metadata, else from customer lookup; handler error → 500.
-- [ ] portal route: unauthenticated → 401; no customer → 400; returns portal url.
+## Browser workspace smoke test
 
-## 8. Auth middleware — `lib/supabase/middleware.ts` (done — `test/middleware.test.ts`)
-- [x] unauthenticated + protected path → redirect `/login`.
-- [x] unauthenticated + public path (`/`, `/login`) → passes through.
-- [x] authenticated on `/`, `/login`, or `/register` → redirect `/dashboard`.
-- [x] authenticated on protected path → passes through.
-(Mocks `createServerClient().auth.getUser()`.)
+`scripts/verify-workspace-browser.mjs` supports a disposable browser walkthrough. Every command requires `RUN_BACKEND_VERIFICATION=yes` and the intended `.env.local`. Use `create` to make the fixture. Credentials are stored with restricted permissions in the OS temporary directory; never copy them into repository files.
 
-## 9. Components (React Testing Library)
-- [ ] **LoginPage** — submit calls `signInWithPassword`; error renders; success navigates to `/dashboard` (mock supabase browser client + router).
-- [ ] **RegisterPage** — submit calls `signUp` with `emailRedirectTo`; shows "check your email" state on success; renders the pre-charge trial notice; error path.
-- [ ] **AddJobModal** — Add disabled until company+role filled; submit dispatches `ADD_APP` (UUID id) + `CLOSE_ADD_JOB`.
-- [ ] **AIAnalysis** — Analyze disabled when description empty; success path renders match ring + tabs; error path shows `aiErrorMsg`; "Try Again" re-invokes analyze; tab switching; copy-cover-letter uses clipboard (mocked).
-- [ ] **ResumeVault** — upload posts to `/api/resume/parse`, dispatches `ADD_RESUME` on success, shows error on failure; first resume becomes default; Set-as-Default wiring.
-- [ ] **OnboardingWizard** — step navigation; "Upload" fills the textarea from parse response; finish dispatches `SET_PROFILE` + `CLOSE_ONBOARDING`.
-- [ ] **PricingModal** — selecting a paid plan POSTs `/api/stripe/checkout` with `billingCycle` and redirects to returned url; billing toggle updates state; free plan disabled.
-- [ ] **TrialBanner** — renders trial vs expired vs nothing based on store flags.
-- [ ] **Sidebar** — renders nav items, highlights `activeView`, dark-mode toggle dispatches `SET_DARK`, upgrade opens pricing.
+Sign in with that fixture, add **Northstar Studio (synthetic)** / **Product Engineer**, paste a synthetic description containing “accessible React,” and save the next action **Follow up with recruiting** with a due date. Attach the fixture's vault résumé. Run the helper with `seed-analysis` to insert a clearly synthetic analysis and letter through the authenticated RPC, avoiding a paid AI call.
 
-## 10. Store integration (Provider)
-- [ ] `StoreProvider` hydrates from mocked Supabase on mount (profile/apps/resumes/subscription) and exposes them via `useStore`.
-- [ ] `useStore` throws when used outside the provider.
-- [ ] dispatching a data action triggers both reducer update and a `persistAction` write (spy).
-- [ ] `?checkout=success` re-fetches the subscription after the delay (fake timers).
+In the UI, open the generated letter and save an edited version containing **Edited version for a later application**. Record a submission using the original résumé and original letter. Run `verify` to check the database and change only the disposable vault résumé. Reload the app and reopen the submitted materials: their original text must remain unchanged. Check a 390px viewport and duplicate-creation confirmation. Sign out, then run `cleanup` to remove the fixture and temporary credentials.
 
-## 11. `lib/costTracker.ts` — Claude API cost tracking (done — `test/costTracker.test.ts`)
-Supabase admin client stubbed with a chainable, thenable proxy that pops a queued result per awaited query.
-- [x] `costEstimate` — billing math per model (Sonnet/Haiku), default vs explicit output tokens, cheaper-model suggestion + savings, no-suggestion for heavy features.
-- [x] `enforceRateLimits` — passes under limits; throws `RateLimitError` at the 5/hour cap and the $50/month cap; propagates DB errors (so the route fails open).
-- [x] `logUsage` — cache-aware cost from `usage` (input/output + cache read 0.10×); returns `CostInfo`; `softLimitAlert` past $45/month.
-- [x] `getCostDashboard` — total YTD, spend-by-feature, top users (≤10), empty-table case + `spike_detected`.
+## Today and draft recovery
 
----
+```sh
+RUN_BACKEND_VERIFICATION=yes node --env-file=.env.local scripts/verify-today.mjs create
+# Complete the browser walkthrough below.
+RUN_BACKEND_VERIFICATION=yes node --env-file=.env.local scripts/verify-today.mjs verify-browser
+RUN_BACKEND_VERIFICATION=yes node --env-file=.env.local scripts/verify-today.mjs cleanup
+```
 
-### Priority order
-1. Sections **1–3** (pure functions + reducer + derivations) — fastest, catch the most regressions, no mocking.
-2. Section **5** (AI parsing/truncation — the bug just fixed) and **7** (billing correctness — money).
-3. Sections **4, 6, 8**.
-4. Section **9–10** (component/integration).
+`create` makes two uniquely named disposable accounts, three synthetic jobs, one résumé, and synthetic analysis/letter/submission snapshots. It checks profile/application/résumé isolation, denied ownership reassignment, quick action persistence, and cross-account denial of materials. It never calls Stripe or changes billing records. Cleanup verifies the generated email before deleting only those disposable accounts.
+
+In the browser, sign in as the first fixture account. Complete Cedar's **Prepare interview examples** action. Reschedule Harbor's **Review the role requirements** to the fixture's `rescheduledDate`. Open Northstar, opt into recovery, replace notes with **Notes recovered after reload.**, and write a new letter **Recovered draft letter for review.** Close while keeping the draft, reload, reopen Northstar, and choose **Restore draft**. Confirm edits are offered for review and have not automatically saved. Save job details and save the letter as a new version. Reopen the original submitted materials; the first résumé and letter must remain unchanged. `verify-browser` checks these results in Supabase. Sign out, sign back in, and confirm device recovery is off and no stored candidate appears.
+
+## Interview scheduling and calendar exports
+
+Use `scripts/verify-planning-schema.sql` only in an isolated schema test database with the scheduling and follow-up draft migrations applied. Its fixture transaction rolls back. It covers row ownership, same-job references, stale writes, time-zone rules, and cascading job deletion.
+
+Use `RUN_BACKEND_VERIFICATION=yes node --env-file=.env.local scripts/verify-planning.mjs create` to exercise the hosted RPCs with two disposable accounts. It checks simultaneous writes, retries, access isolation, and the per-job limit. Run the same command with `cleanup` afterwards.
+
+In the browser, open the fixture interview from **Today** and add **Jordan Recruiter (synthetic)**. Schedule **Portfolio conversation (synthetic)** with that contact, then reschedule it to a new date and time in `America/Vancouver`. Reload and check the contact and time. Complete, reopen, and cancel an interview. Restore an archived contact and check that its appointment link stays intact. Download the interview and confirm the UTC start time and exclusion of private notes and links. The suite uses an independent iCalendar parser for format, escaping, cancellation status, and date-only events.
+
+## Recruiter follow-up drafts
+
+Using the planning fixture, open a job with an interview and saved contact. In **Follow-up drafts**, create an interview thank-you, select the interview, and verify that its linked contact is selected. Edit and save the draft, reload, edit again, and use **Copy draft** to verify the saved subject and message. Copied text must exclude contact email, notes, and the meeting link. Try a check-in without an interview to verify the generic template.
+
+## Transactional email
+
+Hosted Auth email needs a verified sending domain before public signups. Configure SPF, DKIM, and DMARC for a sending subdomain, set the SMTP sender in Supabase Auth, and disable link click tracking so Auth links are not rewritten. Test with a dedicated inbox: signup confirmation, recovery, used-link rejection, old-password rejection, and inbox (not junk) placement. Keep inbox addresses, links, and tokens out of test records.
+
+## Launch checks
+
+- Set the production Supabase Site URL to the canonical HTTPS domain and allowlist its `/auth/callback` endpoint. Keep preview origins separately allowlisted.
+- Verify signup and recovery email delivery from the production sender.
+- Preserve the 12-character password minimum and [leaked-password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection) in hosted Auth.
+- Review previously seeded remote test accounts for reused credentials.
+- Test mobile navigation, dialogs, keyboard scrolling, uploads, retry notices, and slow/offline saves on a physical phone.
+- Measure dashboard load, interaction latency, bundle requests, and AI cost with representative data before claiming performance improvements.
+- Billing launch checks are listed in [BILLING.md](BILLING.md).

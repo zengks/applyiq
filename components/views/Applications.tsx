@@ -39,7 +39,7 @@ export default function Applications() {
   };
 
   return (
-    <div style={{ padding: 32, display: 'flex', flexDirection: 'column', gap: 20, height: '100%', animation: 'fadeUp 0.25s ease' }}>
+    <div className="workspace-view" style={{ padding: 32, display: 'flex', flexDirection: 'column', gap: 20, height: '100%', animation: 'fadeUp 0.25s ease' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <h1 style={{ fontSize: 26, fontWeight: 800, color: t.p, letterSpacing: '-0.7px', margin: 0 }}>Applications</h1>
@@ -133,6 +133,10 @@ function KanbanCard({ app, darkMode, colColor, checking, dragging, onOpen, onDra
   return (
     <div
       draggable
+      role="button"
+      tabIndex={0}
+      aria-label={`Open workspace: ${app.role} at ${app.company}`}
+      onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(); } }}
       onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', app.id); onDragStart(); }}
       onDragEnd={onDragEnd}
       onClick={onOpen}
@@ -154,6 +158,9 @@ function KanbanCard({ app, darkMode, colColor, checking, dragging, onOpen, onDra
       </div>
       <div style={{ fontSize: 13, fontWeight: 700, color: textP, marginBottom: 3, textDecoration: rejected ? 'line-through' : 'none' }}>{app.role}</div>
       <div style={{ fontSize: 12, color: textM, marginBottom: app.deadline || posting || checking ? 8 : 0 }}>{app.company}</div>
+      {app.nextAction && <div style={{ fontSize: 11, lineHeight: 1.6, color: textM, marginBottom: 8, textDecoration: app.nextActionDone ? 'line-through' : undefined }}>
+        {app.nextActionDone ? '✓ ' : 'Next: '}{app.nextAction}{app.nextActionDue ? ` · ${app.nextActionDue}` : ''}
+      </div>}
       {posting && (
         <div
           title={app.postingNote || undefined}

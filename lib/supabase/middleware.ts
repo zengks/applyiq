@@ -3,8 +3,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 /** Prefixes reachable without a session. Everything else requires auth. */
 const PUBLIC_PREFIXES = ['/login', '/register', '/auth', '/api/stripe/webhook'];
-/** Exact public paths (the landing page). */
-const PUBLIC_EXACT = ['/'];
+/** Public pages with no public subpaths. */
+const PUBLIC_EXACT = ['/', '/forgot-password'];
 
 /**
  * Refreshes the Supabase session cookie on every request and redirects
@@ -40,9 +40,12 @@ export async function updateSession(request: NextRequest) {
     PUBLIC_EXACT.includes(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
 
   if (!user && !isPublic) {
+    if (pathname.startsWith('/api/')) return NextResponse.json({ error: 'Not authenticated.' }, { status: 401 });
     const url = request.nextUrl.clone();
     url.pathname = '/login';
-    return NextResponse.redirect(url);
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie));
+    return redirect;
   }
 
   // Signed-in users shouldn't sit on the marketing or auth screens — send them
@@ -54,7 +57,9 @@ export async function updateSession(request: NextRequest) {
   ) {
     const url = request.nextUrl.clone();
     url.pathname = '/dashboard';
-    return NextResponse.redirect(url);
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie));
+    return redirect;
   }
 
   return response;

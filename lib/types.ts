@@ -11,6 +11,8 @@ export type PostingStatus = 'active' | 'expired' | 'removed' | 'unknown';
 
 export interface Application {
   id: string;
+  ownerId?: string;
+  createdAt?: string;
   company: string;
   role: string;
   status: AppStatus;
@@ -18,6 +20,13 @@ export interface Application {
   deadline: string | null;
   url: string;
   notes: string;
+  description?: string;
+  capturedAt?: string | null;
+  appliedAt?: string | null;
+  nextAction?: string;
+  nextActionDue?: string | null;
+  nextActionDone?: boolean;
+  selectedResumeId?: string | null;
   /** Result of the last posting-link check. */
   postingStatus: PostingStatus;
   /** ISO timestamp of the last check, or null if never checked. */
@@ -43,6 +52,8 @@ export interface AnalysisCost {
 }
 
 export interface AIResult {
+  /** Posting text captured by the server, or the user's pasted fallback. */
+  jobPostingText?: string;
   matchScore: number;
   role: string;
   company: string;
@@ -82,7 +93,7 @@ export interface Subscription {
   priceId: string | null;
 }
 
-export type ActiveView = 'dashboard' | 'applications' | 'ai' | 'resume' | 'stats' | 'profile';
+export type ActiveView = 'today' | 'dashboard' | 'applications' | 'ai' | 'resume' | 'stats' | 'profile';
 export type ActiveTab = 'keywords' | 'cover' | 'interview' | 'insights';
 export type BillingCycle = 'monthly' | 'annual';
 
@@ -93,4 +104,68 @@ export interface NewJobForm {
   status: AppStatus;
   deadline: string;
   notes: string;
+  description: string;
+}
+
+export interface AnalysisInput {
+  jobUrl: string;
+  jobDescription: string;
+  resumeText: string;
+  resumeName: string;
+  sourceResumeId: string | null;
+  filePath: string | null;
+}
+
+interface MaterialBase { id: string; applicationId: string; title: string; createdAt: string }
+export type JobMaterial = MaterialBase & (
+  | { kind: 'resume'; body: { name: string; text: string; filePath: string | null; sourceResumeId: string | null } }
+  | { kind: 'analysis'; body: { result: AIResult; resumeVersionId: string | null; jobDescription: string; jobUrl: string } }
+  | { kind: 'cover_letter'; body: { text: string; analysisVersionId: string | null } }
+);
+export interface JobSubmission {
+  id: string;
+  applicationId: string;
+  resumeVersionId: string;
+  coverLetterVersionId: string | null;
+  submittedOn: string;
+  createdAt: string;
+}
+export interface JobStatusEvent { id: string; status: AppStatus; createdAt: string }
+export interface JobWorkspaceData { materials: JobMaterial[]; submissions: JobSubmission[]; events: JobStatusEvent[] }
+
+export interface JobContact {
+  id: string;
+  applicationId: string;
+  ownerId: string;
+  name: string;
+  role: string;
+  email: string;
+  phone: string;
+  profileUrl: string;
+  notes: string;
+  archived: boolean;
+  revision: number;
+  createdAt: string;
+  updatedAt: string;
+}
+export type InterviewStatus = 'scheduled' | 'completed' | 'cancelled';
+export interface JobInterview {
+  localStart: string;
+  localEnd: string;
+  utcOffsetSeconds: number;
+  id: string;
+  applicationId: string;
+  ownerId: string;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  timeZone: string;
+  status: InterviewStatus;
+  revision: number;
+  createdAt: string;
+  updatedAt: string;
+  contactId?: string | null;
+  location?: string;
+  meetingUrl?: string;
+  notes?: string;
 }

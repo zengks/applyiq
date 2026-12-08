@@ -91,6 +91,20 @@ describe('reducer', () => {
     expect(start.applications.find(a => a.id === 'a2')!.status).toBe('saved'); // immutability
   });
 
+  it('quick action and deadline edits preserve the posting, notes, and other jobs', () => {
+    const original = app({ id: 'a1', description: 'Preserved', notes: 'Keep notes', nextAction: 'Follow up', nextActionDue: '2026-11-05', nextActionDone: false });
+    const other = app({ id: 'a2' });
+    const start = { ...INITIAL, applications: [original, other] };
+    const completed = reducer(start, { type: 'UPDATE_APP_ACTION', id: 'a1', done: true });
+    expect(completed.applications[0]).toEqual({ ...original, nextActionDone: true });
+    const rescheduled = reducer(completed, { type: 'UPDATE_APP_ACTION', id: 'a1', due: null });
+    expect(rescheduled.applications[0]).toEqual({ ...original, nextActionDone: true, nextActionDue: null });
+    const deadline = reducer(rescheduled, { type: 'UPDATE_APP_DEADLINE', id: 'a1', deadline: '2026-11-10' });
+    expect(deadline.applications[0]).toEqual({ ...original, nextActionDone: true, nextActionDue: null, deadline: '2026-11-10' });
+    expect(deadline.applications[1]).toBe(other);
+    expect(original.nextActionDone).toBe(false);
+  });
+
   it('DELETE_APP removes and closes drawer', () => {
     const start: State = { ...INITIAL, applications: [app({ id: 'a1' })], showDetailDrawer: true, selectedAppId: 'a1' };
     const next = reducer(start, { type: 'DELETE_APP', id: 'a1' });
@@ -121,18 +135,11 @@ describe('reducer', () => {
     expect(reset).toMatchObject({ analysisShown: false, aiResult: null, jobDescription: '', jobUrl: '' });
   });
 
-  it('SAVE_AI_TO_BOARD is a no-op without a result', () => {
-    const next = reducer(INITIAL, { type: 'SAVE_AI_TO_BOARD' });
-    expect(next).toBe(INITIAL);
-  });
-
-  it('SAVE_AI_TO_BOARD prepends an app and switches view', () => {
-    const start: State = { ...INITIAL, aiResult, jobUrl: 'http://x' };
-    const next = reducer(start, { type: 'SAVE_AI_TO_BOARD' });
-    expect(next.activeView).toBe('applications');
-    expect(next.applications[0]).toMatchObject({ company: 'Linear', role: 'FE', match: 88, url: 'http://x', status: 'saved' });
-    expect(typeof next.applications[0].id).toBe('string');
-    expect(next.applications[0].id.length).toBeGreaterThan(0);
+  it('SYNC_APP refreshes an existing workspace without duplicating the board row', () => {
+    const existing = app({ id: 'job', company: 'Before' });
+    const next = reducer({ ...INITIAL, applications: [existing] }, { type: 'SYNC_APP', app: { ...existing, company: 'After', nextAction: 'Follow up' } });
+    expect(next.applications).toHaveLength(1);
+    expect(next.applications[0]).toMatchObject({ company: 'After', nextAction: 'Follow up' });
   });
 
   it('SET_DEFAULT_RESUME makes exactly one default', () => {
