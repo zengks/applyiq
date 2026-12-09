@@ -1,9 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { normalizeReleases, normalizeCommits, VERSION_LABEL } from '@/lib/version';
 
 describe('VERSION_LABEL', () => {
-  it('looks like "vX.Y.Z (sha)"', () => {
-    expect(VERSION_LABEL).toMatch(/^v.+ \(.+\)$/);
+  it('looks like "vX.Y.Z (sha)" and never shows the "dev" placeholder', () => {
+    expect(VERSION_LABEL).toMatch(/^v[^ ]+( \([0-9a-f]+\))?$/);
+    expect(VERSION_LABEL).not.toContain('dev');
+  });
+
+  it('drops the sha when the build has no git history', async () => {
+    vi.resetModules();
+    vi.stubEnv('NEXT_PUBLIC_APP_VERSION', '1.2.3');
+    vi.stubEnv('NEXT_PUBLIC_GIT_SHA', 'dev');
+    expect((await import('@/lib/version')).VERSION_LABEL).toBe('v1.2.3');
+    vi.stubEnv('NEXT_PUBLIC_GIT_SHA', 'abc1234');
+    vi.resetModules();
+    expect((await import('@/lib/version')).VERSION_LABEL).toBe('v1.2.3 (abc1234)');
+    vi.unstubAllEnvs();
   });
 });
 
