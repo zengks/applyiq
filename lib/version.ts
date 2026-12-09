@@ -3,7 +3,8 @@
 
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? '0.0.0';
 export const GIT_SHA = process.env.NEXT_PUBLIC_GIT_SHA ?? 'dev';
-export const VERSION_LABEL = `v${APP_VERSION} (${GIT_SHA})`;
+// Builds without git history (CLI deploys from an archive) report 'dev'; show the version alone then.
+export const VERSION_LABEL = GIT_SHA === 'dev' ? `v${APP_VERSION}` : `v${APP_VERSION} (${GIT_SHA})`;
 
 export interface ChangelogEntry {
   id: string;
