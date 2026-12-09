@@ -1,6 +1,6 @@
-# ApplyIQ
+# Pursora
 
-ApplyIQ helps job seekers track applications, manage résumés, and prepare job-specific match reports, cover letters, and interview questions.
+Pursora helps job seekers track applications, manage résumés, and prepare job-specific match reports, cover letters, and interview questions.
 
 ## Job workspaces
 

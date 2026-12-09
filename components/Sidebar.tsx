@@ -135,7 +135,7 @@ export default function Sidebar({ open = false, onNavigate }: { open?: boolean; 
             <SparkleIcon />
           </div>
           <div>
-            <div style={{ fontSize: 17, fontWeight: 800, color: textPrimary, letterSpacing: '-0.4px' }}>ApplyIQ</div>
+            <div style={{ fontSize: 17, fontWeight: 800, color: textPrimary, letterSpacing: '-0.4px' }}>Pursora</div>
             <div style={{ fontSize: 10, fontWeight: 700, color: textMuted, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Job Assistant</div>
           </div>
         </div>

@@ -1,4 +1,4 @@
-# ApplyIQ dependency maintenance
+# Pursora dependency maintenance
 
 All direct dependencies were checked against npm's stable `latest` tag on November 2 2026. Installed versions are pinned in `package.json`, and the lockfile includes compatible transitive updates.
 

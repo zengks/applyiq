@@ -1,12 +1,12 @@
-# ApplyIQ improvement plan
+# Pursora improvement plan
 
-ApplyIQ should help a job seeker decide which opportunities deserve attention, prepare an accurate application, and remember the next action. The next release should connect those steps around each saved job, building on the tracker, résumé vault, job-link checks, and AI analysis.
+Pursora should help a job seeker decide which opportunities deserve attention, prepare an accurate application, and remember the next action. The next release should connect those steps around each saved job, building on the tracker, résumé vault, job-link checks, and AI analysis.
 
 ## Current product references
 
 These public product pages were reviewed on November 2 2026. Their features are useful design references, not evidence that adopting a feature will improve hiring outcomes.
 
-| Product | Useful reference | ApplyIQ opportunity |
+| Product | Useful reference | Pursora opportunity |
 | --- | --- | --- |
 | [Teal](https://www.tealhq.com/tools/job-tracker) | Browser bookmarking, application checklists, follow-up templates, and contacts attached to jobs. | Make capture faster and give each application a next action and due date. |
 | [Huntr](https://help.huntr.co/en/articles/12640406-understanding-the-job-card) | A job card brings together descriptions, dates, interviews, offers, and documents. | Preserve the posting and exact materials used for each application. |
@@ -104,6 +104,6 @@ The non-billing ownership policies for applications, résumés, and profile sele
 
 ## Validate before expanding
 
-Run the [protected pilot](JOB_SEEKER_WALKTHROUGH.md) to measure whether applicants can prepare a workspace, record a submission, and recover the exact materials later. Compare ApplyIQ with their usual workflow on equivalent scenarios. Prioritize faster capture or evidence review based on repeated friction. Repeat use and willingness to switch still need participant evidence.
+Run the [protected pilot](JOB_SEEKER_WALKTHROUGH.md) to measure whether applicants can prepare a workspace, record a submission, and recover the exact materials later. Compare Pursora with their usual workflow on equivalent scenarios. Prioritize faster capture or evidence review based on repeated friction. Repeat use and willingness to switch still need participant evidence.
 
-Before public signups, settle the public name and domain. [Adzuna already uses ApplyIQ](https://www.adzuna.com/apply-iq) for a job search product. Prepare production environment variables, verify real signup and recovery email, explain how résumé text is sent for AI analysis, and provide an export and account deletion path. See [launch checks](TESTING.md#launch-checks).
+Before public signups, secure the Pursora name and domain. The product was renamed from ApplyIQ because [Adzuna already uses that name](https://www.adzuna.com/apply-iq) for a job search product. Prepare production environment variables, verify real signup and recovery email, explain how résumé text is sent for AI analysis, and provide an export and account deletion path. See [launch checks](TESTING.md#launch-checks).

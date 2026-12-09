@@ -14,9 +14,9 @@ const description = "Manage your job applications and leverage AI to optimize ev
 export const metadata: Metadata = {
   // Social images need an absolute origin; previews and local builds fall back to localhost.
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: "ApplyIQ — AI Resume Application Assistant", template: "%s — ApplyIQ" },
+  title: { default: "Pursora — AI Resume Application Assistant", template: "%s — Pursora" },
   description,
-  openGraph: { type: "website", siteName: "ApplyIQ", title: "ApplyIQ — AI Resume Application Assistant", description },
+  openGraph: { type: "website", siteName: "Pursora", title: "Pursora — AI Resume Application Assistant", description },
   twitter: { card: "summary_large_image" },
 };
 

@@ -209,7 +209,7 @@ export default function Profile() {
       {/* Sign out — native POST so the session cookie is cleared server-side */}
       <div style={cardStyle}>
         <h2 style={{ fontSize: 15, fontWeight: 700, color: t.p, margin: '0 0 6px' }}>Session</h2>
-        <p style={{ fontSize: 13, color: t.s, margin: '0 0 16px' }}>Sign out of ApplyIQ on this device.</p>
+        <p style={{ fontSize: 13, color: t.s, margin: '0 0 16px' }}>Sign out of Pursora on this device.</p>
         <form action="/auth/signout" method="post" onSubmit={event => clearDraftsOnSignOut(event, accountId)}>
           <button
             type="submit"

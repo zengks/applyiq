@@ -83,7 +83,7 @@ export default function OnboardingWizard() {
                 <path d="M18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
               </svg>
             </div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, color: textPrimary, textAlign: 'center', marginBottom: 10, letterSpacing: '-0.5px' }}>Welcome to ApplyIQ</h1>
+            <h1 style={{ fontSize: 24, fontWeight: 800, color: textPrimary, textAlign: 'center', marginBottom: 10, letterSpacing: '-0.5px' }}>Welcome to Pursora</h1>
             <p style={{ fontSize: 14, color: textSecondary, textAlign: 'center', marginBottom: 28, lineHeight: 1.6 }}>Your AI-powered job search assistant. Let&apos;s get you set up in under a minute.</p>
 
             <div style={{ marginBottom: 16 }}>

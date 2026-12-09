@@ -1,6 +1,6 @@
 # Protected job seeker pilot
 
-Use this guide with 8–12 consenting job seekers who tailor applications and manage several roles at once. The protected preview is for supervised sessions. The moderator needs Vercel access and each participant uses a separate disposable ApplyIQ account. Prepare the account before the call so sign-in and onboarding do not contaminate the task timing. The existing [synthetic fixture instructions](TESTING.md#today-and-draft-recovery-verification) cover a moderator dry run and cleanup. For participant tasks, start with an empty job board so a sample can be saved without hitting the five-job limit.
+Use this guide with 8–12 consenting job seekers who tailor applications and manage several roles at once. The protected preview is for supervised sessions. The moderator needs Vercel access and each participant uses a separate disposable Pursora account. Prepare the account before the call so sign-in and onboarding do not contaminate the task timing. The existing [synthetic fixture instructions](TESTING.md#today-and-draft-recovery-verification) cover a moderator dry run and cleanup. For participant tasks, start with an empty job board so a sample can be saved without hitting the five-job limit.
 
 Use this invitation once a participant has been identified and approved for contact:
 
@@ -11,10 +11,10 @@ For independent week-one observation, use approved individual access to the prot
 ## Session script (25 minutes)
 
 1. Ask permission to observe and take anonymous notes. Explain that the participant can skip any task or stop. Use a synthetic or redacted résumé and the sample postings below. Ask separately before recording or following up. The session ends at a saved submission record and a copied draft, before any actual submission or outreach.
-2. Have the participant use their usual tools for one scenario and ApplyIQ for the other. Alternate which tool and scenario come first across sessions. If their usual process skips one of the tasks, record that as their baseline. Use the same task instructions and start the timer when they receive the posting.
+2. Have the participant use their usual tools for one scenario and Pursora for the other. Alternate which tool and scenario come first across sessions. If their usual process skips one of the tasks, record that as their baseline. Use the same task instructions and start the timer when they receive the posting.
 3. Ask them to save the posting, attach or prepare a tailored résumé and cover letter, and record the versions they would submit. Ask them to add a dated follow-up. Record elapsed time to the first saved job with a next step and to the complete submission record separately. Use the sample text for the dry run and omit live AI generation. Treat comments on the synthetic analysis as qualitative feedback.
 4. After a short unrelated task, ask them to find the exact saved résumé and cover letter again and show what is due next. If useful, ask them to schedule the sample interview and copy an editable follow-up draft. Ask what they would keep using, where they hesitated, and which work they had to repeat. Record prompts given by the moderator separately from unassisted completion.
-5. With separate consent, check one week later whether a participant who is still searching used ApplyIQ again. Record the task they returned for and whether they initiated it themselves. If testing from a phone, record the device and browser and note keyboard, scrolling, and date-picker issues.
+5. With separate consent, check one week later whether a participant who is still searching used Pursora again. Record the task they returned for and whether they initiated it themselves. If testing from a phone, record the device and browser and note keyboard, scrolling, and date-picker issues.
 
 ### Sample candidate and postings
 

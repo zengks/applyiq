@@ -1,4 +1,4 @@
-# ApplyIQ testing and verification
+# Pursora testing and verification
 
 Billing is on hold; see [BILLING.md](BILLING.md). Mocked Stripe calls and test-mode price lookups do not establish a working payment flow.
 

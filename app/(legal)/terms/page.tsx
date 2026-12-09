@@ -10,7 +10,7 @@ export default function TermsPage() {
       <p><em>Last updated: December 7, 2026</em></p>
 
       <p>
-        These terms govern your use of ApplyIQ, operated by [operator legal name] (&ldquo;we&rdquo;). By creating an
+        These terms govern your use of Pursora, operated by [operator legal name] (&ldquo;we&rdquo;). By creating an
         account you agree to them. Our <Link href="/privacy">Privacy Policy</Link> explains how we handle your data.
       </p>
 
@@ -23,19 +23,19 @@ export default function TermsPage() {
       <h2>Your content</h2>
       <p>
         You keep ownership of everything you add, including résumés, notes and job postings. You give us permission to
-        store and process it only as needed to run ApplyIQ for you. Only add content you have the right to use.
+        store and process it only as needed to run Pursora for you. Only add content you have the right to use.
       </p>
 
       <h2>AI suggestions</h2>
       <p>
         Match scores, keywords, cover letters and other AI output are suggestions and can be wrong or incomplete. Review
-        everything before you send it to an employer; you are responsible for what you submit. ApplyIQ does not
+        everything before you send it to an employer; you are responsible for what you submit. Pursora does not
         guarantee interviews or job offers.
       </p>
 
       <h2>Acceptable use</h2>
       <p>
-        Do not misuse ApplyIQ: no attempts to access other accounts, overload or probe the service, get around plan or
+        Do not misuse Pursora: no attempts to access other accounts, overload or probe the service, get around plan or
         rate limits, automate access without permission, or use it for unlawful content or activity.
       </p>
 
@@ -53,7 +53,7 @@ export default function TermsPage() {
 
       <h2>Disclaimers and liability</h2>
       <p>
-        ApplyIQ is provided &ldquo;as is&rdquo; without warranties of any kind. To the extent the law allows, we are not
+        Pursora is provided &ldquo;as is&rdquo; without warranties of any kind. To the extent the law allows, we are not
         liable for indirect or consequential losses, and our total liability is limited to the amount you paid us in the
         12 months before the claim. Nothing here limits rights you have under consumer law that cannot be waived.
       </p>

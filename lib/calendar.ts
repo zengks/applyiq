@@ -55,7 +55,7 @@ export function serializeCalendar(events: CalendarEvent[], generatedAt = new Dat
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//ApplyIQ//Job workspace calendar//EN',
+    'PRODID:-//Pursora//Job workspace calendar//EN',
     'CALSCALE:GREGORIAN',
   ];
   for (const event of events) {
@@ -116,7 +116,7 @@ export function interviewCalendarEvent(
     location: includePrivate ? interview.location : undefined,
   };
 }
-export function downloadCalendar(events: CalendarEvent[], filename = 'applyiq-calendar.ics') {
+export function downloadCalendar(events: CalendarEvent[], filename = 'pursora-calendar.ics') {
   const data = serializeCalendar(events);
   const url = URL.createObjectURL(new Blob([data], { type: 'text/calendar;charset=utf-8' }));
   const link = document.createElement('a');
